@@ -1,0 +1,24 @@
+# Flutter/Dart
+**/.dart_tool/
+**/build/
+**/.pub/
+**/.pub-cache/
+**/coverage/
+
+# Flutter generated files
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# Android generated files
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+
+# IntelliJ
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code
+# .vscode/
