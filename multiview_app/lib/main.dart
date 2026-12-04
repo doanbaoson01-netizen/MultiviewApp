@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:multiview_app/Widgets/login_widget.dart';
 
 void main() {
   runApp(const MyApp());
@@ -41,68 +42,60 @@ class _MyHomePageState extends State<MyHomePage> {
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
     return Scaffold(
-      body: Center(
-        child: Column( 
+      body:SafeArea(top: true,
+        child: Column(
           children: [ Container(decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
-            
-            child:  Row(children: [
-              IconButton(onPressed: (){Navigator.push(context, 
-              MaterialPageRoute(builder: ((context) => const LoginPage())));}, 
-              icon: CircleAvatar(child: Icon(Icons.person),)), 
-            Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
-              children: [
-                IconButton(onPressed: (){}, icon: CircleAvatar()),
-                IconButton(onPressed: (){}, icon: CircleAvatar()),
-                IconButton(onPressed: (){}, icon: CircleAvatar()),
-                IconButton(onPressed: (){}, icon: CircleAvatar()),
-                IconButton(onPressed: (){}, icon: CircleAvatar()),
-                IconButton(onPressed: (){}, icon: CircleAvatar()),
-                IconButton(onPressed: (){}, icon: CircleAvatar())],
-            ),))])),
-            Container(height: 800, decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
-            child: Column(children: [
-              Expanded(child: Row (mainAxisAlignment: MainAxisAlignment.center, children: [Text('Multiview Row 1')])),
-              Divider(color: Colors.black, thickness: 2, height: 2,),
-              Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Multiview Row 2')]))
-            ],))
-            
-        ],
+
+              child: Row(mainAxisAlignment: MainAxisAlignment.center,children: [
+                IconButton(onPressed: (){Navigator.push(context,
+                    MaterialPageRoute(builder: ((context) => const LoginPage())));},
+                    icon: CircleAvatar(child: Icon(Icons.person),)),
+                Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
+                  children: [
+                    IconButton(onPressed: (){}, icon: CircleAvatar()),
+                    IconButton(onPressed: (){}, icon: CircleAvatar()),
+                    IconButton(onPressed: (){}, icon: CircleAvatar()),
+                    IconButton(onPressed: (){}, icon: CircleAvatar()),
+                    IconButton(onPressed: (){}, icon: CircleAvatar()),
+                    IconButton(onPressed: (){}, icon: CircleAvatar()),
+                    IconButton(onPressed: (){}, icon: CircleAvatar())],
+                ),))])),
+            // Container(height: 800, decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
+            //     child: Column(children: [
+            //       Expanded(child: Row (mainAxisAlignment: MainAxisAlignment.center, children: [Text('Multiview Row 1')])),
+            //       Divider(color: Colors.black, thickness: 2, height: 2,),
+            //       Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Multiview Row 2')]))
+            //     ],))
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black,width: 2),
+                ),
+                child: Column(
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [Text('Multiview Row 1')],
+                    ),
+                  ),
+                  Divider(color: Colors.black, thickness: 2, height: 2),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [Text('Multiview Row 2')],
+                    ),)],
+                )
+              ),
+              // child: SingleChildScrollView(
+              // scrollDirection: Axis.horizontal,
+              // child:
+            ),],
         ),
-      ),
+      )
+
     );
   }
 }
 
-class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Login'),
-
-      ),
-      body: Stack(
-        children: [
-          Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(width: 300, child: TextField(
-          decoration: InputDecoration(labelText: 'Username', border: OutlineInputBorder()),),),
-
-        SizedBox(height: 16,),
-
-        SizedBox(width: 300, child: TextField(
-          decoration: InputDecoration(labelText: 'Password', border: OutlineInputBorder()),),),
-
-        SizedBox(height: 16,),
-        ElevatedButton(onPressed: () {}, child: Text('Login'))
-      ],),),
-      Positioned(top: 100, left: 0, right: 0, child: Center(
-        child: Container(width: 150, height: 150, decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),),
-      ),)
-      ]
-      
-      ),
-    );
-  }    
-}
