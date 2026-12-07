@@ -60,37 +60,72 @@ class _MyHomePageState extends State<MyHomePage> {
                     IconButton(onPressed: (){}, icon: CircleAvatar()),
                     IconButton(onPressed: (){}, icon: CircleAvatar())],
                 ),))])),
-            // Container(height: 800, decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
-            //     child: Column(children: [
-            //       Expanded(child: Row (mainAxisAlignment: MainAxisAlignment.center, children: [Text('Multiview Row 1')])),
-            //       Divider(color: Colors.black, thickness: 2, height: 2,),
-            //       Expanded(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('Multiview Row 2')]))
-            //     ],))
             Expanded(
               child: Container(
+                width: double.infinity,
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.black,width: 2),
+                  border: Border.all(color: Colors.black, width: 2),
                 ),
-                child: Column(
-                children: [
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [Text('Multiview Row 1')],
-                    ),
-                  ),
-                  Divider(color: Colors.black, thickness: 2, height: 2),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [Text('Multiview Row 2')],
-                    ),)],
-                )
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Each section takes at least half the viewport height,
+                    // but grows dynamically if its content is taller.
+                    final minSectionHeight = (constraints.maxHeight - 2) / 2;
+
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: minSectionHeight),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Text('Multiview Row 1'),
+                                  // Add any dynamic or variable-height widgets here
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Divider(color: Colors.black, thickness: 2, height: 2),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: minSectionHeight),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Text('Multiview Row 2'),
+                                  // Add any dynamic or variable-height widgets here
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Divider(color: Colors.black, thickness: 2, height: 2),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: minSectionHeight),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Text('Multiview Row 3'),
+                                  // Add any dynamic or variable-height widgets here
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-              // child: SingleChildScrollView(
-              // scrollDirection: Axis.horizontal,
-              // child:
-            ),],
+            )
+          ],
         ),
       )
 
