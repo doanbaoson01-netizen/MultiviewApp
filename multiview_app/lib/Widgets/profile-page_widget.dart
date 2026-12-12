@@ -1,7 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  String selectedOption = 'Option 1';
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +64,35 @@ class ProfilePage extends StatelessWidget {
       SizedBox(height: 100),
       SizedBox(width: double.infinity, height: 50, 
         child: OutlinedButton.icon(
-          onPressed: () {}, 
+          onPressed: () {showDialog(context: context, builder: (context) {
+            return AlertDialog(
+              title: Text('Logout'),
+              content: Text('You sure you want to logout, cuh?'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: Text('Yuh')),
+                TextButton(onPressed: () => Navigator.pop(context), child: Text('Nuh uh'))
+              ],
+              // in-class example
+              // title: Text('Hello'),
+              // content: Column(children: [
+              //   TextField(),
+              //   RadioListTile(title: Text('Option 1'), value: 'Option 1', groupValue: selectedOption, onChanged: (value) {
+              //     setState(() {
+              //       selectedOption = value!;
+              //     });
+              //   },),
+              //   RadioListTile(title: Text('Option 2'), value: 'Option 2', groupValue: selectedOption, onChanged: (value) {
+              //     setState(() {
+              //       selectedOption = value!;
+              //     });
+              //   } ,)
+              // ],), 
+              // actions: [
+              //   TextButton(onPressed: () => Navigator.pop(context), child: Text('Save')),
+              //   TextButton(onPressed: () => Navigator.pop(context), child: Text('Close'))
+              // ],
+            );
+          });}, 
           icon: Icon(Icons.logout_outlined),
           label: Text('Logout'),
           style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: BorderSide(color: Colors.red)),))
