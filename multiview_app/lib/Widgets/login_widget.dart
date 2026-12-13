@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:multiview_app/Widgets/register_widget.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -42,7 +43,6 @@ class _LoginPageState extends State<LoginPage>{
 
   // 2. Tracks whether the password is hidden
   bool _obscurePassword = true;
-
   @override
   void dispose() {
     // Always dispose controllers when the widget is removed
@@ -130,6 +130,14 @@ class _LoginPageState extends State<LoginPage>{
                   onPressed: _handleLogin,
                   child: const Text('Login'),
                 ),
+                ElevatedButton(
+                    onPressed:(){
+                      Navigator.push(context,MaterialPageRoute<void>(
+                        builder: (context) => const RegisterPage(),
+                      ));
+                    },
+                  child: const Text("Register"),
+                )
               ],
             ),
           ),
