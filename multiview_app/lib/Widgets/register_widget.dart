@@ -46,7 +46,6 @@ class _RegisterPageState extends State<RegisterPage> {
           Center(
             child: Form(
                 key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
@@ -55,6 +54,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       width: 300,
                       child: TextFormField(
                         controller: _emailController,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
                           labelText: 'Email',
@@ -78,6 +78,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       width: 300,
                       child: TextFormField(
                         controller: _passwordController,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
                           labelText: 'Password',
@@ -114,6 +115,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: TextFormField(
                       controller: _confirmPasswordController,
                       obscureText: _obscureConfirmPassword,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       decoration: InputDecoration(
                         labelText: 'Confirm Password',
                         hintText: 're-enter password',

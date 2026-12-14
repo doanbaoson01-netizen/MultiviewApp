@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/register_widget.dart';
 
@@ -38,49 +39,136 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage>{
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   // 2. Tracks whether the password is hidden
   bool _obscurePassword = true;
+
+  String? _savedUsername;
+  String? _savedPassword;
+
+
+  final FocusNode _usernameFocusNode = FocusNode();
+  final FocusNode _passwordFocusNode = FocusNode();
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedCredentials();
+    _usernameFocusNode.addListener(_onUsernameFocusChange);
+  }
+  void _onUsernameFocusChange() {
+    if (_usernameFocusNode.hasFocus) {
+      _loadSavedCredentials();
+    }
+  }
+  Future<void> _loadSavedCredentials() async {
+    final username = await _secureStorage.read(key: 'saved_username');
+    final password = await _secureStorage.read(key: 'saved_password');
+
+    if (!mounted) return;
+    setState(() {
+      _savedUsername = (username != null && username.isNotEmpty) ? username : null;
+      _savedPassword = (password != null && password.isNotEmpty) ? password : null;
+    });
+  }
+
+  Future<void> _saveCredentials() async {
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text;
+
+    if (username.isEmpty && password.isEmpty) return;
+
+    await _secureStorage.write(key: 'saved_username', value: username);
+    await _secureStorage.write(key: 'saved_password', value: password);
+
+    if (!mounted) return;
+    setState(() {
+      _savedUsername = username.isNotEmpty ? username : null;
+      _savedPassword = password.isNotEmpty ? password : null;
+    });
+  }
+
+  void _applySavedCredentials() {
+    if (_savedUsername != null) {
+      _usernameController.text = _savedUsername!;
+    }
+    if (_savedPassword != null) {
+      _passwordController.text = _savedPassword!;
+    }
+    _dismissPopup();
+    // Dismiss the popup after selecting
+    // _usernameFocusNode.unfocus();
+    // _passwordFocusNode.unfocus();
+  }
+
+  void _dismissPopup() {
+    _usernameFocusNode.unfocus();
+    _passwordFocusNode.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
   @override
   void dispose() {
+    _usernameFocusNode.removeListener(_onUsernameFocusChange);
     // Always dispose controllers when the widget is removed
     _usernameController.dispose();
     _passwordController.dispose();
+    _usernameFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
+    await _saveCredentials();
     final username = _usernameController.text;
     final password = _passwordController.text;
     // Use username and password for authentication
     debugPrint('Username: $username, Password: $password');
   }
+
+  Widget _buildAutofillPopup({
+    required double width,
+    required Iterable<String> options,
+    required VoidCallback onSelect,
+  }) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Material(
+        elevation: 4.0,
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: width,
+          child: ListView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            itemCount: options.length,
+            itemBuilder: (context, index) {
+              final option = options.elementAt(index);
+              return ListTile(
+                dense: true,
+                leading: const Icon(Icons.key, size: 18),
+                title: Text(option),
+                subtitle: const Text('Saved credential'),
+                onTap: onSelect,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Login'),
-
-    ),
+    return
+      GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: _dismissPopup,
+          child:
+      Scaffold(
+      appBar: AppBar(
+        title: const Text('Login'),
+      ),
     body: Stack(
-        // children: [
-        //   Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min,
-        //     children: [
-        //       SizedBox(width: 300, child: TextField(
-        //         decoration: InputDecoration(labelText: 'Username', border: OutlineInputBorder()),),),
-        //
-        //         SizedBox(height: 16,),
-        //
-        //         SizedBox(width: 300, child: TextField(
-        //           decoration: InputDecoration(labelText: 'Password', border: OutlineInputBorder()),),),
-        //
-        //         SizedBox(height: 16,),
-        //         ElevatedButton(onPressed: () {}, child: Text('Login'))
-        //     ],),),
-        //     Positioned(top: 100, left: 0, right: 0, child: Center(
-        //       child: Container(width: 150, height: 150, decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),),
-        //     ),)
-        // ]
         children: [
           Center(
             child: Column(
@@ -89,40 +177,100 @@ class _LoginPageState extends State<LoginPage>{
               children: [
               SizedBox(
               width: 300,
-                child: TextField(
-                  controller: _usernameController,
-                    decoration: const InputDecoration(
-                    labelText: 'Username',
-                    hintText: "example1@gmail.com",
-                    border: OutlineInputBorder(),
+                child: RawAutocomplete<String>(
+                  textEditingController: _usernameController,
+                    focusNode: _usernameFocusNode,
+                    optionsBuilder: (TextEditingValue textEditingValue){
+                      if (_savedUsername == null) return const Iterable<String>.empty();
+
+                      if (_savedUsername!
+
+                          .toLowerCase()
+
+                          .contains(textEditingValue.text.toLowerCase())) {
+
+                        return [_savedUsername!];
+
+                      }
+
+                      return const Iterable<String>.empty();
+                    },
+                    optionsViewBuilder: (context, onSelected, options){
+                      return _buildAutofillPopup(
+                        width: 300,
+                        options: options,
+                        onSelect: _applySavedCredentials,
+                      );
+                    },
+                    fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted){
+                      return TextField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        onTap: () {
+                          // Refresh credentials and re-trigger options when clicked again
+                          _loadSavedCredentials();
+                          _usernameController.notifyListeners();
+                        },
+                        decoration: const InputDecoration(
+                          labelText: 'Username',
+                          hintText: 'example1@gmail.com',
+                          border: OutlineInputBorder(),
+                        ),
+                      );
+                    },
                   ),
                 ),
-              ), const SizedBox(height: 16),
+               const SizedBox(height: 16),
                 SizedBox(
                   width: 300,
-                  child: TextField(
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                        labelText: 'Password',
-                        hintText: "password",
-                        border: const OutlineInputBorder(),
-                        // Toggle button to show/hide password
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
+                  child: RawAutocomplete<String>(
+                    textEditingController: _passwordController,
+                    focusNode: _passwordFocusNode,
+                    optionsViewBuilder: (context, onSelected, options) {
+                      return _buildAutofillPopup(
+                        width: 300,
+                        options: options,
+                        onSelect: _applySavedCredentials,
+                      );
+                    },
+                    optionsBuilder: (TextEditingValue textEditingValue) {
+                      if (_savedPassword == null) return const Iterable<String>.empty();
+                      // Show masked dots in the popup so the password isn't exposed in plain text
+                      if (textEditingValue.text.isEmpty ||
+                          _savedPassword!.startsWith(textEditingValue.text)) {
+                        return ['•••••••• (${_savedUsername ?? "Saved account"})'];
+                      }
+                      return const Iterable<String>.empty();
+                    },
+                    fieldViewBuilder:(context, controller, focusNode, onFieldSubmitted){
+                    return TextField(
+                        controller: _passwordController,
+                        focusNode: focusNode,
+                        obscureText: _obscurePassword,
+                        onTap: () {
+                          _loadSavedCredentials();
+                          _passwordController.notifyListeners();
+                        },
+                        decoration: InputDecoration(
+                            labelText: 'Password',
+                            hintText: "password",
+                            border: const OutlineInputBorder(),
+                            // Toggle button to show/hide password
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                            )
                         )
-                    )
 
-                  ),
+                    ) ;},)
 
                 ),
                 const SizedBox(height: 16),
@@ -157,6 +305,7 @@ class _LoginPageState extends State<LoginPage>{
           ),
         ],
       ),
+    )
     );
   }
 }
