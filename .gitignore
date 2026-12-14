@@ -60,3 +60,6 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Visual Studio cache
+**/.vs/
