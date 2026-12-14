@@ -1,0 +1,6 @@
+@multiview_backend_HostAddress = http://localhost:5286
+
+GET {{multiview_backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
