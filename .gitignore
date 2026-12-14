@@ -1,4 +1,7 @@
-# Flutter/Dart
+
+# ==========================================
+# Flutter / Dart
+# ==========================================
 **/.dart_tool/
 **/build/
 **/.pub/
@@ -14,11 +17,46 @@
 **/android/app/profile/
 **/android/app/release/
 
-# IntelliJ
+# ==========================================
+# ASP.NET Core / .NET
+# ==========================================
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+
+# Visual Studio
+.vs/
+*.userosscache
+*.sln.docstates
+
+# ==========================================
+# IDEs and Editors
+# ==========================================
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
 
 # VS Code
+# Uncomment if you don't want to share VS Code settings
 # .vscode/
+
+# ==========================================
+# Environment and sensitive files
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# Local configuration containing credentials
+**/appsettings.Local.json
+**/appsettings.Development.json
+
+# ==========================================
+# Operating System
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
