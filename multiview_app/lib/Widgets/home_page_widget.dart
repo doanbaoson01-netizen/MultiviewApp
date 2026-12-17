@@ -1,6 +1,7 @@
 import 'youtube_player_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/login_widget.dart';
+import 'multiview_webview_widget.dart';
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
   final String title;
@@ -46,63 +47,64 @@ class _MyHomePageState extends State<MyHomePage> {
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.black, width: 2),
                   ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Each section takes at least half the viewport height,
-                      // but grows dynamically if its content is taller.
-                      final minSectionHeight = (constraints.maxHeight * 0.3);
+                  child: const MultiviewWebviewWidget(),
+                  // child: LayoutBuilder(
+                  //   builder: (context, constraints) {
+                  //     // Each section takes at least half the viewport height,
+                  //     // but grows dynamically if its content is taller.
+                  //     final minSectionHeight = (constraints.maxHeight * 0.3);
 
-                      return SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: minSectionHeight),
-                              child: Padding(
-                                padding: const EdgeInsets.all(0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    YoutubePlayerWidget(videoId: 'MjeiIal1ZR0')
-                                    // Add any dynamic or variable-height widgets here
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const Divider(color: Colors.blue, thickness: 2, height: 2),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: minSectionHeight),
-                              child: Padding(
-                                padding: const EdgeInsets.all(0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    YoutubePlayerWidget(videoId: 'mU4PQPGLifU')
-                                    // Add any dynamic or variable-height widgets here
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const Divider(color: Colors.blue, thickness: 2, height: 2),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: minSectionHeight),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Text('Multiview Row 3'),
-                                    // Add any dynamic or variable-height widgets here
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                  //     return SingleChildScrollView(
+                  //       scrollDirection: Axis.vertical,
+                  //       child: Column(
+                  //         crossAxisAlignment: CrossAxisAlignment.stretch,
+                  //         children: [
+                  //           ConstrainedBox(
+                  //             constraints: BoxConstraints(minHeight: minSectionHeight),
+                  //             child: Padding(
+                  //               padding: const EdgeInsets.all(0),
+                  //               child: Column(
+                  //                 mainAxisAlignment: MainAxisAlignment.center,
+                  //                 children: const [
+                  //                   YoutubePlayerWidget(videoId: 'MjeiIal1ZR0')
+                  //                   // Add any dynamic or variable-height widgets here
+                  //                 ],
+                  //               ),
+                  //             ),
+                  //           ),
+                  //           const Divider(color: Colors.blue, thickness: 2, height: 2),
+                  //           ConstrainedBox(
+                  //             constraints: BoxConstraints(minHeight: minSectionHeight),
+                  //             child: Padding(
+                  //               padding: const EdgeInsets.all(0),
+                  //               child: Column(
+                  //                 mainAxisAlignment: MainAxisAlignment.center,
+                  //                 children: const [
+                  //                   YoutubePlayerWidget(videoId: 'mU4PQPGLifU')
+                  //                   // Add any dynamic or variable-height widgets here
+                  //                 ],
+                  //               ),
+                  //             ),
+                  //           ),
+                  //           const Divider(color: Colors.blue, thickness: 2, height: 2),
+                  //           ConstrainedBox(
+                  //             constraints: BoxConstraints(minHeight: minSectionHeight),
+                  //             child: Padding(
+                  //               padding: const EdgeInsets.all(16.0),
+                  //               child: Column(
+                  //                 mainAxisAlignment: MainAxisAlignment.center,
+                  //                 children: const [
+                  //                   Text('Multiview Row 3'),
+                  //                   // Add any dynamic or variable-height widgets here
+                  //                 ],
+                  //               ),
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //     );
+                  //   },
+                  // ),
                 ),
               )
             ],
