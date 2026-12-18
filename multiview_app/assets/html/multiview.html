@@ -16,10 +16,12 @@
         .multiview-container {
             display: grid;
             grid-template-columns: 1fr;
-            grid-template-rows: repeat(2, 1fr);
+            grid-auto-rows: 50%;
             gap: 2px;
             width: 100%;
             height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
         .video-cell {
             position: relative;
@@ -40,24 +42,17 @@
             left: 0;
         }
     </style>
-    <script src="https://www.youtube.com/iframe_api"></script>
 </head>
 <body>
-    <div class="multiview-container">
-        <div class="video-cell">
-            <!-- <div id="status" style="color: white;">
-                Waiting for Youtube API...
-            </div> -->
-            <div id="player1" class="youtube-player"></div>
-        </div>
-
-        <div class="video-cell">
-            <div id="player2" class="youtube-player"></div>
-        </div>
+    <div class="multiview-container" id="multiview">
     </div>
+    <!-- CELL_MANAGER_SCRIPT -->
+    <!---YOUTUBE_MANAGER_SCRIPT-->
     <script>
-        let player1;
-        let player2;
+        const youtubeManager = new YoutubeManager();
+        const container = document.getElementById('multiview');
+        const cellManager = new CellManager(container, youtubeManager);
+        
         let apiTimeout;
         // If the API doesn't load, this message will remain visible.
         apiTimeout = setTimeout(function() {
@@ -66,50 +61,20 @@
         // Called automatically when the YouTube API finishes loading.
         function onYouTubeIframeAPIReady() {
             clearTimeout(apiTimeout);
-
-            // document.getElementById('status').innerText = 'Youtube API loaded. Creating player...';
-            player1 = new YT.Player('player1', {
-                width: '100%',
-                height: '100%',
-                videoId: 'MjeiIal1ZR0',
-
-                playerVars: {
-                    autoplay: 0,
-                    controls: 1,
-                    playsinline:1,
-                    origin: window.location.origin
-                },
-                events: {
-                    onReady: function(event) {
-                        console.log('Youtube player is ready!');
-                    },
-                    onError: function(event) {
-                        console.log('Youtube error: ', event.data);
-                    }
-                }
-            });
-
-            player2 = new YT.Player('player2', {
-                width: '100%',
-                height: '100%',
-                videoId: 'B0xrie_yK-Y',
-
-                playerVars: {
-                    autoplay: 0,
-                    controls: 1,
-                    playsinline: 1,
-                    origin: window.location.origin
-                },
-                events: {
-                    onReady: function(event) {
-                        console.log('Player 2 is ready!');
-                    },
-                    onError: function(event) {
-                        console.log('Youtube error: ', event.data);
-                    }
-                }
-            })
-        }
+            
+            cellManager.addCell(); cellManager.loadVideo(0, 'dQw4w9WgXcQ');
+            cellManager.addCell(); cellManager.loadVideo(1, 'RQmEERvqq70');
+            cellManager.addCell(); cellManager.loadVideo(2, 'DJfg39WkMvE');
+            cellManager.addCell();
+            cellManager.removeCell(0);
+        };
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+        console.log("Cell manager loaded");
+        console.log("addCell type:", typeof addCell);
+        console.log('createPlayer type:', typeof window.createPlayer);
     </script>
 </body>
 </html>
