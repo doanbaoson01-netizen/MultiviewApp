@@ -24,11 +24,11 @@ class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
     String html = await rootBundle.loadString('assets/html/multiview.html',);
     String cellManager = await rootBundle.loadString('assets/html/js/cell_manager.js');
     String youtubeManager = await rootBundle.loadString('assets/html/js/youtube_manager.js');
-    html = html.replaceAll(
-    '<!-- CELL_MANAGER_SCRIPT -->',
-    '<script>$cellManager</script>'
-    );
+    String css = await rootBundle.loadString('assets/html/css/multiview.css');
+    
+    html = html.replaceAll('<!-- CELL_MANAGER_SCRIPT -->','<script>$cellManager</script>');
     html = html.replaceAll('<!---YOUTUBE_MANAGER_SCRIPT-->', '<script>$youtubeManager</script>');
+    html = html.replaceAll('<!-- MULTIVIEW_CSS -->','<style>$css</style>');
     await _controller.loadHtmlString(html, baseUrl: 'https://com.example.multiview_app/');
   }
 

@@ -20,6 +20,22 @@ class CellManager {
             element: cell,
             player: null
         });
+
+        const controls = document.createElement('div');
+        controls.className = 'cell-controls';
+        cell.appendChild(controls);
+        const removeButton = document.createElement('button');
+        removeButton.textContent = 'X';
+        removeButton.onclick = () => this.removeCellButton(id)
+        controls.appendChild(removeButton);
+
+        cell.addEventListener('click', () => {
+            this.showControls(cell);
+        });
+        cell.addEventListener('click', () => {
+            console.log('Cell event received!');
+            this.showControls(cell);
+        });
     }
 
     removeCell(id) {
@@ -46,9 +62,31 @@ class CellManager {
             cell.player = null;
         }
 
-        cell.element.innerHTML = '';
+        const playerDiv = cell.element.querySelector('.youtube-player');
+        if(playerDiv) playerDiv.remove();
     
         this.youtubeManager.createPlayer(cell, videoId);
+    }
+
+    removeCellButton(id) {
+        this.removeCell(id);
+    }
+
+    showControls(cell) {
+        const controls = cell.querySelector('.cell-controls');
+
+        console.log('Cell clicked:', cell.id);
+        console.log('Controls found:', controls);
+
+        controls.style.opacity = '1';
+        controls.style.pointerEvents = 'auto';
+
+        clearTimeout(controls.hideTimer);
+
+        controls.hideTimer = setTimeout(() => {
+            controls.style.opacity = '0';
+            controls.style.pointerEvents = 'none';
+        }, 3000);
     }
 }
 

@@ -66,6 +66,7 @@ flutter:
    - assets/html/multiview.html
    - assets/html/js/cell_manager.js
    - assets/html/js/youtube_manager.js
+   - assets/html/css/multiview.css
 
   # To add assets to your application, add an assets section, like this:
   # assets:
