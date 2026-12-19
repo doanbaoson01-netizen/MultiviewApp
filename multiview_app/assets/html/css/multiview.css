@@ -38,8 +38,7 @@ html, body {
 }
 .cell-controls {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    inset: 0;
     z-index: 100;
     pointer-events: none;
     opacity: 0;
@@ -58,4 +57,34 @@ html, body {
     padding: 4px 8px;
 
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.remove-button {
+    position: absolute;
+    top: 8px;
+    right: 0px;
+}
+.clear-button {
+    position: absolute;
+    bottom: 16px;
+    left: 90px;
+}
+
+.empty-cell-controls {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+.add-video-button {
+    position: absolute;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #444;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
 }

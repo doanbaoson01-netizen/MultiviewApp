@@ -1,5 +1,5 @@
 class YoutubeManager {
-    createPlayer(cell, videoId) {
+    createPlayer(cell, videoId, onStateChange) {
         const playerDiv = document.createElement('div');
         playerDiv.id = 'player' + cell.id;
         playerDiv.className = 'youtube-player';
@@ -18,6 +18,10 @@ class YoutubeManager {
             events: {
                 onReady: function(event) {
                     console.log('Player ' + cell.id + ' is ready!');
+                    onStateChange(YT.PlayerState.PAUSED);
+                },
+                onStateChange: function(event) {
+                    onStateChange(event.data);
                 },
                 onError: function(event) {
                     console.log('Youtube error: ', event.data);
