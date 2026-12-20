@@ -10,12 +10,14 @@
 <body>
     <div class="multiview-container" id="multiview">
     </div>
+    <!-- ADD_VIDEO_DIALOG -->
     <!-- CELL_MANAGER_SCRIPT -->
     <!---YOUTUBE_MANAGER_SCRIPT-->
     <script>
         const youtubeManager = new YoutubeManager();
         const container = document.getElementById('multiview');
         const cellManager = new CellManager(container, youtubeManager);
+        cellManager.setupDialog();
         
         let apiTimeout;
         // If the API doesn't load, this message will remain visible.

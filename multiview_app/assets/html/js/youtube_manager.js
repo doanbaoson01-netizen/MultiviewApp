@@ -1,5 +1,6 @@
 class YoutubeManager {
     createPlayer(cell, videoId, onStateChange) {
+        console.log('YoutubeManager script loaded');
         const playerDiv = document.createElement('div');
         playerDiv.id = 'player' + cell.id;
         playerDiv.className = 'youtube-player';
@@ -7,7 +8,7 @@ class YoutubeManager {
         cell.element.appendChild(playerDiv);
         cell.player = new YT.Player(playerDiv.id, {
             width: '100%',
-            heigth: '100%',
+            height: '100%',
             videoId: videoId,
             playerVars: {
                 autoplay: 0,

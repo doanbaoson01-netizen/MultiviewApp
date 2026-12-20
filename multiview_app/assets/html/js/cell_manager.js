@@ -1,10 +1,14 @@
 class CellManager {
     constructor(container, youtubeManager) {
+        console.log('CellManager script loaded');
         this.container = container;
         this.youtubeManager = youtubeManager;
+        this.dialog = document.getElementById('add-video-dialog');
+        this.urlInput = document.getElementById('youtube-url');
 
         this.cells = [];
         this.nextId = 0;
+        this.selectedCellId = null;
     }
 
     addCell() {
@@ -146,23 +150,39 @@ class CellManager {
     }
 
     showAddVideoDialog(id) {
-        const url = prompt('Enter Youtube URL: ');
-        if(url == null) {
-            return;
-        }
+        this.selectedCellId = id;
+        this.dialog.style.display = 'flex';
+    }
 
-        if(url.trim() === '') {
-            alert('Please enter a YouTube URL.');
-            return;
-        }
+    setupDialog() {
+        document.getElementById('cancel').onclick = () => {
+            this.dialog.style.display = 'none';
+        };
 
-        const videoId = this.youtubeManager.getYoutubeVideoId(url);
-        if(!videoId) {
-            alert('Invalid YouTube URL.');
-            return;
-        }
+        document.getElementById('confirm-add-video').onclick = () => {
+            console.log('1. Add button clicked');
+            const url = this.urlInput.value.trim();
+            console.log('2. URL:', url);
+            if(url === '') {
+                alert('Please enter a YouTube URL');
+                return;
+            }
 
-        this.loadVideo(id, videoId);
+            const videoId = this.youtubeManager.getYoutubeVideoId(url);
+            console.log('3. Video ID:', videoId);
+            if(!videoId) {
+                alert('Invalid YouTube URL!');
+                return;
+            }
+            console.log('4. Selected cell:', this.selectedCellId);
+
+            this.loadVideo(this.selectedCellId, videoId);
+
+            console.log('5. Video loading requested');
+
+            this.dialog.style.display = 'none';
+            this.urlInput.value = '';
+        }
     }
 }
 
