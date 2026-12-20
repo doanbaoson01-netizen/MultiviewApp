@@ -1,4 +1,4 @@
-
+import 'youtube_player_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/login_widget.dart';
 class MyHomePage extends StatefulWidget {
@@ -50,7 +50,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     builder: (context, constraints) {
                       // Each section takes at least half the viewport height,
                       // but grows dynamically if its content is taller.
-                      final minSectionHeight = (constraints.maxHeight - 2) / 2;
+                      final minSectionHeight = (constraints.maxHeight * 0.3);
 
                       return SingleChildScrollView(
                         scrollDirection: Axis.vertical,
@@ -60,31 +60,31 @@ class _MyHomePageState extends State<MyHomePage> {
                             ConstrainedBox(
                               constraints: BoxConstraints(minHeight: minSectionHeight),
                               child: Padding(
-                                padding: const EdgeInsets.all(16.0),
+                                padding: const EdgeInsets.all(0),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: const [
-                                    Text('Multiview Row 1'),
+                                    YoutubePlayerWidget(videoId: 'MjeiIal1ZR0')
                                     // Add any dynamic or variable-height widgets here
                                   ],
                                 ),
                               ),
                             ),
-                            const Divider(color: Colors.black, thickness: 2, height: 2),
+                            const Divider(color: Colors.blue, thickness: 2, height: 2),
                             ConstrainedBox(
                               constraints: BoxConstraints(minHeight: minSectionHeight),
                               child: Padding(
-                                padding: const EdgeInsets.all(16.0),
+                                padding: const EdgeInsets.all(0),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: const [
-                                    Text('Multiview Row 2'),
+                                    YoutubePlayerWidget(videoId: 'mU4PQPGLifU')
                                     // Add any dynamic or variable-height widgets here
                                   ],
                                 ),
                               ),
                             ),
-                            const Divider(color: Colors.black, thickness: 2, height: 2),
+                            const Divider(color: Colors.blue, thickness: 2, height: 2),
                             ConstrainedBox(
                               constraints: BoxConstraints(minHeight: minSectionHeight),
                               child: Padding(

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/home_page_widget.dart';
 import 'package:multiview_app/Widgets/profile-page_widget.dart';
+import 'package:multiview_app/Widgets/youtube_player_test_page.dart';
+import 'package:multiview_app/webview_multiview_test.dart';
 
 void main() {
   runApp(const MyApp());
@@ -17,6 +19,12 @@ class MyApp extends StatelessWidget {
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const MainTabBar(),
+      // home: const WebViewMultiviewTestPage(),
+      // home: const Scaffold(
+      //   body: Center(
+      //   child: Text('Flutter is working!'),
+      //   ),
+      // ),
     );
   }
 }
@@ -33,7 +41,7 @@ class _MainTabBarState extends State<MainTabBar> {
 
   late final List<Widget> _pages = [
     const MyHomePage(title: 'Home'),
-    const Center(child: Text('Search', style: TextStyle(fontSize: 40))),
+    const YoutubePlayerTestPage(),
     const ProfilePage(),
   ];
   void _onItemTapped(int index) {
@@ -69,6 +77,22 @@ class _MainTabBarState extends State<MainTabBar> {
     );
   }
 }
+
+
+
+
+// import 'package:flutter/material.dart';
+// import 'webview_multiview_test.dart';
+
+// void main() {
+//   runApp(
+//     const MaterialApp(
+//       debugShowCheckedModeBanner: false,
+//       home: WebViewMultiviewTestPage(),
+//     ),
+//   );
+// }
+
 
 
 
