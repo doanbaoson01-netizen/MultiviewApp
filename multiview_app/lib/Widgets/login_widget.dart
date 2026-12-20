@@ -8,7 +8,9 @@ import 'package:multiview_app/Widgets/register_widget.dart';
 import 'package:multiview_app/user_handler.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, required this.onAddCellReady});
+
+  final void Function(Future<void> Function()) onAddCellReady;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -156,7 +158,7 @@ class _LoginPageState extends State<LoginPage>{
         ),
       );
       Navigator.push(context, MaterialPageRoute<void>(
-        builder: (context) => const MyHomePage(title: 'Home'),
+        builder: (context) => MyHomePage(title: 'Home', onAddCellReady: widget.onAddCellReady,),
       ));
     }else{
       showDialog<void>(

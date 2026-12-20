@@ -28,7 +28,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
                 child: Row(mainAxisAlignment: MainAxisAlignment.center,children: [
                   IconButton(onPressed: (){Navigator.push(context,
-                      MaterialPageRoute(builder: ((context) => const LoginPage())));},
+                      MaterialPageRoute(builder: ((context) => LoginPage(onAddCellReady: widget.onAddCellReady))));},
                       icon: CircleAvatar(child: Icon(Icons.person),)),
                   Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
                     children: [
