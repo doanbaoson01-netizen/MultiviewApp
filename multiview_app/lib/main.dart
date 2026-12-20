@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/home_page_widget.dart';
 import 'package:multiview_app/Widgets/profile-page_widget.dart';
-import 'package:multiview_app/Widgets/youtube_player_test_page.dart';
-import 'package:multiview_app/webview_multiview_test.dart';
 
 void main() {
   runApp(const MyApp());
@@ -39,23 +37,36 @@ class MainTabBar extends StatefulWidget {
 class _MainTabBarState extends State<MainTabBar> {
   int _selectedIndex = 0;
 
+  Future<void> Function()? _addCell;
+
   late final List<Widget> _pages = [
-    const MyHomePage(title: 'Home'),
-    const YoutubePlayerTestPage(),
+    MyHomePage(title: 'Home', onAddCellReady: (addCell) {
+      _addCell = addCell;
+    },),
     const ProfilePage(),
   ];
   void _onItemTapped(int index) {
+    if (index == 1) {
+      _addCell?.call();
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
     });
   }
+
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My App'),
       ),
-      body: _pages[_selectedIndex],
+      body: IndexedStack(
+        index: _selectedIndex == 2?1 : 0,
+        children: _pages,
+      ),
       bottomNavigationBar: BottomNavigationBar(
         items: const [
           BottomNavigationBarItem(
@@ -63,8 +74,8 @@ class _MainTabBarState extends State<MainTabBar> {
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.search),
-            label: 'Search',
+            icon: Icon(Icons.add_box),
+            label: 'Add Cell',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
@@ -77,22 +88,3 @@ class _MainTabBarState extends State<MainTabBar> {
     );
   }
 }
-
-
-
-
-// import 'package:flutter/material.dart';
-// import 'webview_multiview_test.dart';
-
-// void main() {
-//   runApp(
-//     const MaterialApp(
-//       debugShowCheckedModeBanner: false,
-//       home: WebViewMultiviewTestPage(),
-//     ),
-//   );
-// }
-
-
-
-
