@@ -3,6 +3,14 @@ using multiview_backend.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(serverOptions => {
+    serverOptions.ListenAnyIP(5286);
+    serverOptions.ListenAnyIP(7125, listenOptions =>
+    {
+        listenOptions.UseHttps();
+    });
+});
+
 // Register database connection
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(

@@ -11,15 +11,15 @@ class User{
    required this.PasswordHash,
 });
   factory User.fromJson(Map<String,dynamic> json)=>User(
-      UserID: json['UserID'],
-      Username: json['Username'],
-      Email: json['Email'] ,
-      PasswordHash: json['PasswordHash']
+      UserID: json['userID'],
+      Username: json['username'],
+      Email: json['email'] ,
+      PasswordHash: json['passwordHash']
   );
   Map<String,dynamic> toJson()=>{
-    "UserID": UserID,
-    "Username":Username,
-    "Email":Email,
-    "PasswordHash":PasswordHash
+    "userID": UserID,
+    "username":Username,
+    "email":Email,
+    "passwordHash":PasswordHash
   };
 }

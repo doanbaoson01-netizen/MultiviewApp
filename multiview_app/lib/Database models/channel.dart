@@ -7,11 +7,11 @@ class Channel{
   });
 
   factory Channel.fromJson(Map<String,dynamic>json)=>Channel(
-      ChannelID: json['ChannelID'],
-      ChannelHeader: json['ChannelHeader']
+      ChannelID: json['channelID'],
+      ChannelHeader: json['channelHeader']
   );
   Map<String,dynamic>toJson()=>{
-    "ChannelID":ChannelID,
-    "ChannelHeader":ChannelHeader
+    "channelID":ChannelID,
+    "channelHeader":ChannelHeader
   };
 }

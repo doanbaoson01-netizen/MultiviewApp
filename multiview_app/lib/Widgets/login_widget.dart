@@ -1,6 +1,11 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hashlib/codecs.dart';
+import 'package:hashlib/hashlib.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:multiview_app/Database%20models/user.dart';
+import 'package:multiview_app/Widgets/home_page_widget.dart';
 import 'package:multiview_app/Widgets/register_widget.dart';
+import 'package:multiview_app/user_handler.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -42,6 +47,7 @@ class _LoginPageState extends State<LoginPage>{
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final UserHandler userHandler=UserHandler();
 
   // 2. Tracks whether the password is hidden
   bool _obscurePassword = true;
@@ -119,9 +125,54 @@ class _LoginPageState extends State<LoginPage>{
     super.dispose();
   }
   Future<void> _handleLogin() async {
+    List<User> received_users=[];
     await _saveCredentials();
     final username = _usernameController.text;
     final password = _passwordController.text;
+    received_users= await userHandler.getUserData();
+
+    User? matchedUser;
+    for (final user in received_users) {
+      if (user.Username == username) {
+        matchedUser = user;
+        break;
+      }
+    }
+
+
+    final ok = argon2Verify(matchedUser!.PasswordHash, toUtf8(password));
+    if(ok){
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Login Successful'),
+          content: Text('Welcome ${matchedUser!.Username}'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      Navigator.push(context, MaterialPageRoute<void>(
+        builder: (context) => const MyHomePage(title: 'Home'),
+      ));
+    }else{
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Login Failed'),
+          content: const Text('Invalid username or password.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
     // Use username and password for authentication
     debugPrint('Username: $username, Password: $password');
   }
@@ -203,9 +254,11 @@ class _LoginPageState extends State<LoginPage>{
                       );
                     },
                     fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted){
-                      return TextField(
+                      return TextFormField(
                         controller: controller,
                         focusNode: focusNode,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        keyboardType: TextInputType.name,
                         onTap: () {
                           // Refresh credentials and re-trigger options when clicked again
                           _loadSavedCredentials();
@@ -213,9 +266,15 @@ class _LoginPageState extends State<LoginPage>{
                         },
                         decoration: const InputDecoration(
                           labelText: 'Username',
-                          hintText: 'example1@gmail.com',
+                          hintText: 'Nguyen Van A',
                           border: OutlineInputBorder(),
                         ),
+                        validator: ((value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Please enter your username';
+                          }
+                          return null;
+                        }),
                       );
                     },
                   ),
@@ -243,10 +302,11 @@ class _LoginPageState extends State<LoginPage>{
                       return const Iterable<String>.empty();
                     },
                     fieldViewBuilder:(context, controller, focusNode, onFieldSubmitted){
-                    return TextField(
+                    return TextFormField(
                         controller: _passwordController,
                         focusNode: focusNode,
                         obscureText: _obscurePassword,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         onTap: () {
                           _loadSavedCredentials();
                           _passwordController.notifyListeners();
@@ -268,7 +328,16 @@ class _LoginPageState extends State<LoginPage>{
                                 });
                               },
                             )
-                        )
+                        ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a password';
+                        }
+                        if (value.length < 6) {
+                          return 'Password must be at least 6 characters';
+                        }
+                        return null;
+                      },
 
                     ) ;},)
 
