@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:multiview_app/Database%20models/channel.dart';
+import 'package:multiview_app/Receiver%20models/channel_data.dart';
 import 'package:multiview_app/dio_client.dart';
 
 class ChannelHandler {
@@ -39,13 +40,12 @@ class ChannelHandler {
     return data;
   }
 
-  Future<Response> addChannel({required Channel channel}) async{
-    late Response response;
+  Future<Response<dynamic>> addChannel({required Channel channel,required ChannelData channel_data}) async{
     try{
-      response= await _dio.post(
-        channel_uri,data: {
-          channel.toJson()
-      });
+      return await _dio.post<dynamic>(
+        channel_uri,data:
+          channel.toJson(channel_data)
+      );
     }on DioException catch(e){
       if (e.response != null) {
         print(e.response?.data);
@@ -56,19 +56,17 @@ class ChannelHandler {
         print(e.requestOptions);
         print(e.message);
       }
+      rethrow;
     }
-    return response;
   }
 
-  Future<Response> updateChannel({required int ChannelID,required Channel channel}) async{
+  Future<Response<dynamic>> updateChannel({required int ChannelID,required Channel channel,required ChannelData channel_data}) async{
     final String uri_path= "$channel_uri/$ChannelID";
-    late Response response;
-
     try{
-      response= await _dio.put(
-        uri_path,data: {
-          channel.toJson()
-      });
+      return await _dio.put<dynamic>(
+        uri_path,data:
+          channel.toJson(channel_data)
+      );
     }on DioException catch(e){
       if (e.response != null) {
         print(e.response?.data);
@@ -79,16 +77,15 @@ class ChannelHandler {
         print(e.requestOptions);
         print(e.message);
       }
+      rethrow;
     }
-    return response;
   }
 
 
-  Future<Response> deleteChannel({required int ChannelId}) async{
+  Future<Response<dynamic>> deleteChannel({required int ChannelId}) async{
     final String uri= "$channel_uri/$ChannelId";
-    late Response response;
     try{
-      response= await _dio.delete(
+      return await _dio.delete<dynamic>(
         uri,
       );
     }on DioException catch(e){
@@ -101,7 +98,7 @@ class ChannelHandler {
         print(e.requestOptions);
         print(e.message);
       }
+      rethrow;
     }
-    return response;
   }
 }

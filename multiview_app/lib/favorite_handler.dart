@@ -40,10 +40,9 @@ class FavoriteHandler {
     return data;
   }
 
-  Future<Response> addFavorite({required Favorite favorite}) async{
-    late Response response;
+  Future<Response<dynamic>> addFavorite({required Favorite favorite}) async{
     try{
-      response= await _dio.post(
+      return await _dio.post<dynamic>(
         favorite_uri,data:
           favorite.toJson()
       );
@@ -57,16 +56,15 @@ class FavoriteHandler {
         print(e.requestOptions);
         print(e.message);
       }
+      rethrow;
     }
-    return response;
   }
 
-  Future<Response> updateFavorite({required int FavoriteID,required Favorite favorite}) async{
+  Future<Response<dynamic>> updateFavorite({required int FavoriteID,required Favorite favorite}) async{
     final String uri= "$favorite_uri/$FavoriteID";
-    late Response response;
 
     try{
-      response= await _dio.put(
+      return await _dio.put<dynamic>(
         uri,
         data:
           favorite.toJson()
@@ -81,16 +79,15 @@ class FavoriteHandler {
         print(e.requestOptions);
         print(e.message);
       }
+      rethrow;
     }
-    return response;
   }
 
 
-  Future<Response> deleteFavorite({required int FavoriteId}) async{
+  Future<Response<dynamic>> deleteFavorite({required int FavoriteId}) async{
     final uri= "$favorite_uri/$FavoriteId";
-    late Response response;
     try{
-      response= await _dio.delete(
+      return await _dio.delete<dynamic>(
         uri,
       );
     }on DioException catch(e){
@@ -103,7 +100,7 @@ class FavoriteHandler {
         print(e.requestOptions);
         print(e.message);
       }
+      rethrow;
     }
-    return response;
   }
 }

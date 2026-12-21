@@ -31,17 +31,18 @@ class MyApp extends StatelessWidget {
 
 class MainTabBar extends StatefulWidget {
   const MainTabBar({super.key});
-
   @override
   State<MainTabBar> createState() => _MainTabBarState();
 }
 
 class _MainTabBarState extends State<MainTabBar> {
   int _selectedIndex = 0;
-
+  Future<void> Function()? _addCell;
   late final List<Widget> _pages = [
-    const MyHomePage(title: 'Home'),
-    const YoutubePlayerTestPage(),
+    MyHomePage(title: 'Home',onAddCellReady: (addCell) {
+      _addCell = addCell;
+    },),
+    //const YoutubePlayerTestPage(),
     const ProfilePage(),
   ];
   void _onItemTapped(int index) {
