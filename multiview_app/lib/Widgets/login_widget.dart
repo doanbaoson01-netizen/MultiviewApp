@@ -50,6 +50,7 @@ class _LoginPageState extends State<LoginPage>{
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final UserHandler userHandler=UserHandler();
+  final _formKey = GlobalKey<FormState>();
 
   // 2. Tracks whether the password is hidden
   bool _obscurePassword = true;
@@ -127,8 +128,8 @@ class _LoginPageState extends State<LoginPage>{
     super.dispose();
   }
   Future<void> _handleLogin() async {
+    if (!_formKey.currentState!.validate()) return;
     List<User> received_users=[];
-    await _saveCredentials();
     final username = _usernameController.text;
     final password = _passwordController.text;
     received_users= await userHandler.getUserData();
@@ -144,6 +145,10 @@ class _LoginPageState extends State<LoginPage>{
 
     final ok = argon2Verify(matchedUser!.PasswordHash, toUtf8(password));
     if(ok){
+      await _saveCredentials();
+      Navigator.push(context, MaterialPageRoute<void>(
+        builder: (context) => MyHomePage(title: 'Home',onAddCellReady:widget.onAddCellReady,),
+      ));
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
@@ -160,6 +165,7 @@ class _LoginPageState extends State<LoginPage>{
       Navigator.push(context, MaterialPageRoute<void>(
         builder: (context) => MyHomePage(title: 'Home', onAddCellReady: widget.onAddCellReady,),
       ));
+
     }else{
       showDialog<void>(
         context: context,
@@ -224,7 +230,10 @@ class _LoginPageState extends State<LoginPage>{
     body: Stack(
         children: [
           Center(
-            child: Column(
+            child: Form(
+              key: _formKey,
+              child:
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -358,7 +367,7 @@ class _LoginPageState extends State<LoginPage>{
                   child: const Text("Register"),
                 )
               ],
-            ),
+            ),),
           ),
           Positioned(
             top: 100,

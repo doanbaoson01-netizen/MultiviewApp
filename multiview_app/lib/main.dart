@@ -29,7 +29,6 @@ class MyApp extends StatelessWidget {
 
 class MainTabBar extends StatefulWidget {
   const MainTabBar({super.key});
-
   @override
   State<MainTabBar> createState() => _MainTabBarState();
 }
