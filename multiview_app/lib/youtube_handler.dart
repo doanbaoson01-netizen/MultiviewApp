@@ -8,13 +8,14 @@ import 'package:multiview_app/Receiver%20models/channel_data.dart';
 import 'package:multiview_app/Receiver%20models/video_data.dart';
 
 class YoutubeHandler {
-  final baseUrl= 'www.googleapis.com';
+  final baseUrl= 'youtube.googleapis.com';
  late final Dio _dio=Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
     headers: {'content-type':'application/json'},
   ));
   String _nextPageToken = '';
+  Map<String, String> _playlistToken = {};
 Future<ChannelData> fetchChannel({required String channelId}) async {
   final ChannelData data;
   Map<String, dynamic> parameters = {
@@ -35,10 +36,11 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
           : Map<String, dynamic>.from(response.data as Map);
 
       final List<dynamic> items = (jsonMap['items'] as List<dynamic>?) ?? const [];
-
       final Map<String, dynamic> channelJson =
       Map<String, dynamic>.from(items.first as Map);
-      return ChannelData.fromJson(channelJson);
+      data=ChannelData.fromJson(channelJson);
+      data.videos= await fetchVideosPlaylist(PlaylistId: data.uploadPlaylistId);
+      return data;
     }
     throw DioException(
       requestOptions: response.requestOptions,
@@ -65,7 +67,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
       'part': 'snippet',
       'playlistId': PlaylistId,
       'maxResults': '8',
-      'pageToken': _nextPageToken,
+      if (_playlistToken.isNotEmpty) 'pageToken': _playlistToken,
       'key': '',
     };
     Uri uri = Uri.https(
@@ -77,16 +79,16 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
   try{
     final response= await _dio.get<dynamic>(uri.toString());
     if(response.statusCode!>=200 && response.statusCode! <=299){
-      final dynamic rawData = response.data;
-      final List<dynamic> jsonList = switch (rawData) {
-        final String s => jsonDecode(s),
-        final List<dynamic> list => list,
-        _ =>
-        throw FormatException(
-          'Unexpected channel response type: ${rawData.runtimeType}',
-        ),
-      };
-      data=jsonList.map((json)=>Video.fromJson(json['snippet'] as Map<String,dynamic>)).toList();
+      var Data = json.decode(response.data);
+      _nextPageToken = jsonDecode(response.data['nextPageToken'] as String)?? '';
+      List<dynamic> videos=Data['items'];
+      final nextToken = Data['nextPageToken'] as String?;
+      if (nextToken != null && nextToken.isNotEmpty) {
+        _playlistToken[PlaylistId] = nextToken;
+      } else {
+        _playlistToken.remove(PlaylistId);
+      }
+      data=videos.map((json)=>Video.fromJson(json['snippet'] as Map<String,dynamic>)).toList();
     }
   }on DioException catch(e){
     if (e.response != null) {
@@ -106,28 +108,22 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
     Map<String, dynamic> parameters = {
       'part': 'snippet',
       'maxResults': '8',
-      'pageToken': _nextPageToken,
+      if (_nextPageToken.isNotEmpty) 'pageToken': _nextPageToken,
       'key': '',
     };
     Uri uri = Uri.https(
       baseUrl,
-      '/youtube/v3/playlistItems',
+      '/youtube/v3/videos',
       parameters,
     );
     List<Video> data=[];
     try{
       final response= await _dio.get<dynamic>(uri.toString());
       if(response.statusCode!>=200 && response.statusCode! <=299){
-        final dynamic rawData = response.data;
-        final List<dynamic> jsonList = switch (rawData) {
-          final String s => jsonDecode(s),
-          final List<dynamic> list => list,
-          _ =>
-          throw FormatException(
-            'Unexpected channel response type: ${rawData.runtimeType}',
-          ),
-        };
-        data=jsonList.map((json)=>Video.fromJson(json['snippet'] as Map<String,dynamic>)).toList();
+        var Data = json.decode(response.data);
+        _nextPageToken = (Data['nextPageToken'] as String?) ?? '';
+        List<dynamic> videosJson = Data['items'];
+        data=videosJson.map((json)=>Video.fromJson(json['snippet'] as Map<String,dynamic>)).toList();
       }
     }on DioException catch(e){
       if (e.response != null) {
