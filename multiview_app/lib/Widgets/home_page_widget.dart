@@ -1,4 +1,5 @@
 import 'package:multiview_app/Receiver%20models/video_data.dart';
+import 'package:multiview_app/Widgets/multiview_webview_widget.dart';
 import 'package:multiview_app/youtube_handler.dart';
 import 'package:signals/signals_hooks.dart';
 
@@ -172,147 +173,100 @@ void dispose() {
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.black, width: 2),
                   ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Each section takes at least half the viewport height,
-                      // but grows dynamically if its content is taller.
-                      final minSectionHeight = (constraints.maxHeight * 0.3);
-                      return NotificationListener<ScrollNotification>(
-                          onNotification: (ScrollNotification scrollDetails) {
-                            if (scrollDetails.metrics.pixels >=
-                                scrollDetails.metrics.maxScrollExtent - 100) {
-                              _loadMoreVideos();
-                            }
-                            return false;
-                          },
-                          child:  SingleChildScrollView(
-                            scrollDirection: Axis.vertical,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(minHeight: minSectionHeight),
-                                child: SignalBuilder(
-                                  builder: (BuildContext context) {
-                                    final videos = more_videos.value;
-                                    final hasVideos = _hasVideos.value;
-                                    final isLoading = _isLoadingSignal.value;
-                                    final isLoadingMore = _isLoadingMoreSignal.value;
+                  // child: LayoutBuilder(
+                  //   builder: (context, constraints) {
+                  //     // Each section takes at least half the viewport height,
+                  //     // but grows dynamically if its content is taller.
+                  //     final minSectionHeight = (constraints.maxHeight * 0.3);
+                  //     return NotificationListener<ScrollNotification>(
+                  //         onNotification: (ScrollNotification scrollDetails) {
+                  //           if (scrollDetails.metrics.pixels >=
+                  //               scrollDetails.metrics.maxScrollExtent - 100) {
+                  //             _loadMoreVideos();
+                  //           }
+                  //           return false;
+                  //         },
+                  //         child:  SingleChildScrollView(
+                  //           scrollDirection: Axis.vertical,
+                  //             child: ConstrainedBox(
+                  //               constraints: BoxConstraints(minHeight: minSectionHeight),
+                  //               child: SignalBuilder(
+                  //                 builder: (BuildContext context) {
+                  //                   final videos = more_videos.value;
+                  //                   final hasVideos = _hasVideos.value;
+                  //                   final isLoading = _isLoadingSignal.value;
+                  //                   final isLoadingMore = _isLoadingMoreSignal.value;
 
-                                    if (isLoading && !hasVideos) {
-                                      return const Padding(
-                                        padding: EdgeInsets.all(32.0),
-                                        child: Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      );
-                                    }
+                  //                   if (isLoading && !hasVideos) {
+                  //                     return const Padding(
+                  //                       padding: EdgeInsets.all(32.0),
+                  //                       child: Center(
+                  //                         child: CircularProgressIndicator(),
+                  //                       ),
+                  //                     );
+                  //                   }
 
-                                    if (!hasVideos) {
-                                      return Padding(
-                                        padding: const EdgeInsets.all(24.0),
-                                        child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              'No videos available.',
-                                              textAlign: TextAlign.center,
-                                            ),
-                                            const SizedBox(height: 12.0),
-                                            ElevatedButton.icon(
-                                              onPressed: _initVideos,
-                                              icon: const Icon(Icons.refresh),
-                                              label: const Text('Reload'),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [
-                                        ListView.builder(
-                                          itemCount: videos.length,
-                                          shrinkWrap: true,
-                                          physics:
-                                          const NeverScrollableScrollPhysics(),
-                                          itemBuilder: (BuildContext context, int index) {
-                                            //return _buildVideo(videos[index]);
-                                            return ConstrainedBox(
-                                              constraints: BoxConstraints(minHeight: minSectionHeight),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.all(0),
-                                                  child: Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      _buildVideo(videos[index])
-                                                    ],
-                                                  )
-                                                )
-                                            );
-                                          },
-                                        ),
-                                        if (isLoadingMore)
-                                          const Padding(
-                                            padding: EdgeInsets.all(16.0),
-                                            child: Center(
-                                              child: CircularProgressIndicator(),
-                                            ),
-                                          ),
-                                      ],
-                                    );
-                                  }
-                                  ,),
-                              )
-                          ),
-
-                         //child: //Column(
-                        //   crossAxisAlignment: CrossAxisAlignment.stretch,
-                        //   children: [
-                            // ConstrainedBox(
-                            //   constraints: BoxConstraints(minHeight: minSectionHeight),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.all(0),
-                            //     child: Column(
-                            //       mainAxisAlignment: MainAxisAlignment.center,
-                            //       children: const [
-                            //         //YoutubePlayerWidget(videoId: 'MjeiIal1ZR0')
-                            //         // Add any dynamic or variable-height widgets here
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-                            // const Divider(color: Colors.blue, thickness: 2, height: 2),
-                            // ConstrainedBox(
-                            //   constraints: BoxConstraints(minHeight: minSectionHeight),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.all(0),
-                            //     child: Column(
-                            //       mainAxisAlignment: MainAxisAlignment.center,
-                            //       children: const [
-                            //         //YoutubePlayerWidget(videoId: 'mU4PQPGLifU')
-                            //         // Add any dynamic or variable-height widgets here
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-                            // const Divider(color: Colors.blue, thickness: 2, height: 2),
-                            // ConstrainedBox(
-                            //   constraints: BoxConstraints(minHeight: minSectionHeight),
-                            //   child: Padding(
-                            //     padding: const EdgeInsets.all(16.0),
-                            //     child: Column(
-                            //       mainAxisAlignment: MainAxisAlignment.center,
-                            //       children: const [
-                            //         Text('Multiview Row 3'),
-                            //         // Add any dynamic or variable-height widgets here
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-
-                          //],
-                        //),
-                      );
-                    },
-                  ),
+                  //                   if (!hasVideos) {
+                  //                     return Padding(
+                  //                       padding: const EdgeInsets.all(24.0),
+                  //                       child: Column(
+                  //                         mainAxisAlignment: MainAxisAlignment.center,
+                  //                         children: [
+                  //                           Text(
+                  //                             'No videos available.',
+                  //                             textAlign: TextAlign.center,
+                  //                           ),
+                  //                           const SizedBox(height: 12.0),
+                  //                           ElevatedButton.icon(
+                  //                             onPressed: _initVideos,
+                  //                             icon: const Icon(Icons.refresh),
+                  //                             label: const Text('Reload'),
+                  //                           ),
+                  //                         ],
+                  //                       ),
+                  //                     );
+                  //                   }
+                  //                   return Column(
+                  //                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                  //                     children: [
+                  //                       ListView.builder(
+                  //                         itemCount: videos.length,
+                  //                         shrinkWrap: true,
+                  //                         physics:
+                  //                         const NeverScrollableScrollPhysics(),
+                  //                         itemBuilder: (BuildContext context, int index) {
+                  //                           //return _buildVideo(videos[index]);
+                  //                           return ConstrainedBox(
+                  //                             constraints: BoxConstraints(minHeight: minSectionHeight),
+                  //                               child: Padding(
+                  //                                 padding: const EdgeInsets.all(0),
+                  //                                 child: Column(
+                  //                                   mainAxisAlignment: MainAxisAlignment.center,
+                  //                                   children: [
+                  //                                     _buildVideo(videos[index])
+                  //                                   ],
+                  //                                 )
+                  //                               )
+                  //                           );
+                  //                         },
+                  //                       ),
+                  //                       if (isLoadingMore)
+                  //                         const Padding(
+                  //                           padding: EdgeInsets.all(16.0),
+                  //                           child: Center(
+                  //                             child: CircularProgressIndicator(),
+                  //                           ),
+                  //                         ),
+                  //                     ],
+                  //                   );
+                  //                 }
+                  //                 ,),
+                  //             )
+                  //         ),
+                  //     );
+                  //   },
+                  // ),
+                  child: MultiviewWebviewWidget(onReady: widget.onAddCellReady),
                 ),
               )
             ],
