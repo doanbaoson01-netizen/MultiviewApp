@@ -62,17 +62,15 @@ void dispose() {
   }
 }
   Widget _buildVideo(Video video) {
+    final double dpr = MediaQuery.of(context).devicePixelRatio;
+    const double cardHeight = 104.0;
+    const double thumbWidth = 128.0;
+
     return GestureDetector(
-      // onTap: () => Navigator.push(
-      //   context,
-      //   MaterialPageRoute(
-      //     builder: (_) => VideoScreen(id: video.id),
-      //   ),
-      // ),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-        padding: const EdgeInsets.all(8.0),
-        height: 104.0,
+        height: cardHeight,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8.0),
@@ -85,27 +83,45 @@ void dispose() {
           ],
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6.0),
-              child: Image(
-                width: 128.0,
-                height: double.infinity,
+            SizedBox(
+              width: thumbWidth,
+              child: Image.network(
+                video.thumbnailUrl,
                 fit: BoxFit.cover,
-                image: NetworkImage(video.thumbnailUrl),
+                cacheWidth: (thumbWidth * dpr).round(),
+                cacheHeight: (cardHeight * dpr).round(),
+                gaplessPlayback: true,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Colors.black12,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.broken_image,
+                    size: 24,
+                    color: Colors.black54,
+                  ),
+                ),
               ),
             ),
-            const SizedBox(width: 10.0),
             Expanded(
-              child: Text(
-                video.title,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 15.0,
-                  height: 1.25,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10.0,
+                  vertical: 8.0,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    video.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 15.0,
+                      height: 1.25,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -114,6 +130,7 @@ void dispose() {
       ),
     );
   }
+
 
 
   Future<void>_loadMoreVideos() async {
@@ -234,19 +251,7 @@ void dispose() {
                                           physics:
                                           const NeverScrollableScrollPhysics(),
                                           itemBuilder: (BuildContext context, int index) {
-                                            //return _buildVideo(videos[index]);
-                                            return ConstrainedBox(
-                                              constraints: BoxConstraints(minHeight: minSectionHeight),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.all(0),
-                                                  child: Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      _buildVideo(videos[index])
-                                                    ],
-                                                  )
-                                                )
-                                            );
+                                            return _buildVideo(videos[index]);
                                           },
                                         ),
                                         if (isLoadingMore)

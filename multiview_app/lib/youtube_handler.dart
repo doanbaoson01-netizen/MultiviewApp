@@ -107,6 +107,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
   Future<List<Video>> fetchVideos() async {
     Map<String, dynamic> parameters = {
       'part': 'snippet',
+      'chart': 'mostPopular',
       'maxResults': '8',
       if (_nextPageToken.isNotEmpty) 'pageToken': _nextPageToken,
       'key': '',
@@ -123,7 +124,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
         var Data = response.data;
         _nextPageToken = (Data['nextPageToken'] as String?) ?? '';
         List<dynamic> videosJson = Data['items'];
-        data=videosJson.map((json)=>Video.fromJson(json['snippet'] as Map<String,dynamic>)).toList();
+        data=videosJson.map((json)=>Video.fromJson(json as Map<String,dynamic>)).toList();
       }
     }on DioException catch(e){
       if (e.response != null) {

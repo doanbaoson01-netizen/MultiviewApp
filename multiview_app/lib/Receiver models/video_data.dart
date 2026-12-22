@@ -11,10 +11,10 @@ class Video {
    required this.channelTitle,
   });
 
-  factory Video.fromJson(Map<String, dynamic> snippet)=>Video(
-    id: snippet['resourceId']['videoId'],
-    title: snippet['title'],
-    thumbnailUrl: snippet['thumbnails']['high']['url'],
-    channelTitle: snippet['channelTitle'],
+  factory Video.fromJson(Map<String, dynamic> item)=>Video(
+    id: item['id'],
+    title: item['snippet']['title'],
+    thumbnailUrl: item['snippet']['thumbnails']['high']['url'],
+    channelTitle: item['snippet']['channelTitle'],
   );
 }
