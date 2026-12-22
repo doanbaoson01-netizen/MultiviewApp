@@ -64,7 +64,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
 
   Future<List<Video>> fetchVideosPlaylist({required String PlaylistId}) async {
     Map<String, dynamic> parameters = {
-      'part': 'snippet',
+      'part': 'snippet, statistics',
       'playlistId': PlaylistId,
       'maxResults': '8',
       if (_playlistToken.isNotEmpty) 'pageToken': _playlistToken,
@@ -106,7 +106,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
 
   Future<List<Video>> fetchVideos() async {
     Map<String, dynamic> parameters = {
-      'part': 'snippet',
+      'part': 'snippet, statistics',
       'chart': 'mostPopular',
       'maxResults': '8',
       if (_nextPageToken.isNotEmpty) 'pageToken': _nextPageToken,
