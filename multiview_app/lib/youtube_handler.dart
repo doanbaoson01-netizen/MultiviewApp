@@ -79,7 +79,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
   try{
     final response= await _dio.get<dynamic>(uri.toString());
     if(response.statusCode!>=200 && response.statusCode! <=299){
-      var Data = json.decode(response.data);
+      var Data = response.data;
       _nextPageToken = jsonDecode(response.data['nextPageToken'] as String)?? '';
       List<dynamic> videos=Data['items'];
       final nextToken = Data['nextPageToken'] as String?;
@@ -120,7 +120,7 @@ Future<ChannelData> fetchChannel({required String channelId}) async {
     try{
       final response= await _dio.get<dynamic>(uri.toString());
       if(response.statusCode!>=200 && response.statusCode! <=299){
-        var Data = json.decode(response.data);
+        var Data = response.data;
         _nextPageToken = (Data['nextPageToken'] as String?) ?? '';
         List<dynamic> videosJson = Data['items'];
         data=videosJson.map((json)=>Video.fromJson(json['snippet'] as Map<String,dynamic>)).toList();
