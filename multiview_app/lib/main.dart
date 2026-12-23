@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/home_page_widget.dart';
 import 'package:multiview_app/Widgets/profile-page_widget.dart';
+import 'package:multiview_app/Widgets/youtube_discovery_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,6 +36,7 @@ class MainTabBar extends StatefulWidget {
 
 class _MainTabBarState extends State<MainTabBar> {
   int _selectedIndex = 0;
+  int _currentPageIndex = 0;
 
   Future<void> Function()? _addCell;
 
@@ -43,6 +45,7 @@ class _MainTabBarState extends State<MainTabBar> {
       _addCell = addCell;
     },),
     const ProfilePage(),
+    const YoutubeDiscoveryPage(),
   ];
   void _onItemTapped(int index) {
     if (index == 1) {
@@ -52,6 +55,13 @@ class _MainTabBarState extends State<MainTabBar> {
 
     setState(() {
       _selectedIndex = index;
+      if (index == 0) {
+        _currentPageIndex = 0;
+      } else if (index == 2) {
+        _currentPageIndex = 1;
+      } else if (index == 3) {
+        _currentPageIndex = 2;
+      }
     });
   }
 
@@ -63,10 +73,14 @@ class _MainTabBarState extends State<MainTabBar> {
         title: const Text('My App'),
       ),
       body: IndexedStack(
-        index: _selectedIndex == 2?1 : 0,
+        index: _currentPageIndex,
         children: _pages,
       ),
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.deepPurple,
+        unselectedItemColor: Colors.grey,
+        backgroundColor: Colors.white,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home),
@@ -79,6 +93,10 @@ class _MainTabBarState extends State<MainTabBar> {
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.explore),
+            label: 'Discover',
           ),
         ],
         currentIndex: _selectedIndex,
