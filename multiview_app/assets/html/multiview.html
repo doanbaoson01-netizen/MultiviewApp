@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiview</title>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- MULTIVIEW_CSS -->
+</head>
+<body>
+    <div class="multiview-container" id="multiview">
+    </div>
+    <!-- ADD_VIDEO_DIALOG -->
+    <!-- CELL_MANAGER_SCRIPT -->
+    <!---YOUTUBE_MANAGER_SCRIPT-->
+    <script>
+        const youtubeManager = new YoutubeManager();
+        const container = document.getElementById('multiview');
+        const cellManager = new CellManager(container, youtubeManager);
+        cellManager.setupDialog();
+        
+        let apiTimeout;
+        // If the API doesn't load, this message will remain visible.
+        apiTimeout = setTimeout(function() {
+        console.log('YouTube API callback not received.');}, 10000);
+
+        // Called automatically when the YouTube API finishes loading.
+        function onYouTubeIframeAPIReady() {
+            clearTimeout(apiTimeout);
+            
+            cellManager.addCell(); cellManager.loadVideo(0, 'dQw4w9WgXcQ');
+            cellManager.addCell(); cellManager.loadVideo(1, 'RQmEERvqq70');
+            cellManager.addCell(); cellManager.loadVideo(2, 'DJfg39WkMvE');
+            cellManager.addCell();
+            cellManager.removeCell(0);
+        };
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+        console.log("Cell manager loaded");
+        console.log("addCell type:", typeof addCell);
+        console.log('createPlayer type:', typeof window.createPlayer);
+    </script>
+</body>
+</html>

@@ -96,4 +96,15 @@ public class ChannelsController : ControllerBase
     {
         return _context.Channels.Any(e => e.ChannelID == channelid);
     }
+
+    //GET: api/channels/favorites/1
+    [HttpGet("favorites/{userId:int}")]
+    public async Task<IActionResult> GetFavoriteChannels(int userId)
+    {
+        var channels = await _context.Favorites.Where(f => f.UserID == userId).
+        Join(_context.Channels, f => f.ChannelID, c => c.ChannelID, 
+        (f, c) => new {c.ChannelID, c.ChannelName, c.YoutubeChannelID, c.ChannelThumbnail})
+        .ToListAsync(); 
+        return Ok(channels);
+    }
 }
