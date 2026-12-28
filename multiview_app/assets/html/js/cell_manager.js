@@ -23,7 +23,7 @@ class CellManager {
             id: id,
             element: cell,
             player: null,
-            channelId: null,
+            videoId: null,
         });
 
         const controls = document.createElement('div');
@@ -74,10 +74,10 @@ class CellManager {
             if (cell.player) {
                 cell.player.destroy();
             }
-            cell.channelId = null;
+            cell.videoId = null;
             cell.element.remove();
             this.cells.splice(index, 1);
-            this.notifyOccupiedChannels();
+            this.notifyOccupiedVideos();
         }
     }
 
@@ -91,7 +91,7 @@ class CellManager {
             cell.player.destroy();
             cell.player = null;
         }
-        cell.channelId = channelId;
+        cell.videoId = videoId;
 
         const playerDiv = cell.element.querySelector('.youtube-player');
         if(playerDiv) playerDiv.remove();
@@ -107,7 +107,7 @@ class CellManager {
 
         const emptyCellControls = cell.element.querySelector('.empty-cell-controls');
         emptyCellControls.style.display = 'none';
-        this.notifyOccupiedChannels();
+        this.notifyOccupiedVideos();
     }
 
     removeCellButton(id) {
@@ -142,7 +142,7 @@ class CellManager {
         }
         if(cell.player) {
             cell.player.destroy();
-            cell.channelId = null;
+            cell.videoId = null;
             cell.player = null;
         }
         const playerDiv = cell.element.querySelector('.youtube-player');
@@ -152,7 +152,7 @@ class CellManager {
 
         const emptyCellControls = cell.element.querySelector('.empty-cell-controls');
         emptyCellControls.style.display = 'flex';
-        this.notifyOccupiedChannels();
+        this.notifyOccupiedVideos();
     }
 
     showAddVideoDialog(id) {
@@ -191,10 +191,10 @@ class CellManager {
         }
     }
 
-    notifyOccupiedChannels() {
+    notifyOccupiedVideos() {
         const channelIds = [
             ...new Set(
-                this.cells.map(cell => cell.channelId).filter(channelId => channelId !== null)
+                this.cells.map(cell => cell.videoId).filter(videoId => videoId !== null)
             )
         ];
         CellChannel.postMessage(JSON.stringify(channelIds));

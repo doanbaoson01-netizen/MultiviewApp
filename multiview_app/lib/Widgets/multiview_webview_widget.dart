@@ -12,7 +12,7 @@ class MultiviewWebviewWidget extends StatefulWidget{
     Future<void> Function(String, int),
   ) onReady;
 
-  final ValueChanged<List<int>>? onOccupiedChannelsChanged;
+  final ValueChanged<List<String>>? onOccupiedChannelsChanged;
 
   @override
   State<MultiviewWebviewWidget> createState() => _MultiviewWebviewWidgetState();
@@ -20,7 +20,7 @@ class MultiviewWebviewWidget extends StatefulWidget{
 
 class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
   late final WebViewController _controller; 
-  List<int> occupiedChannelIds = [];
+  List<String> occupiedVideoIds = [];
 
   @override
   void initState() {
@@ -29,10 +29,15 @@ class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
     _controller = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..addJavaScriptChannel('CellChannel', onMessageReceived: (JavaScriptMessage message) {
       final List<dynamic> receivedIds = jsonDecode(message.message);
+      final List<String> videoIds = receivedIds.cast<String>();
+
+      if (!mounted) return;
+
       setState(() {
-        occupiedChannelIds = receivedIds.cast<int>();
+        occupiedVideoIds = videoIds;
       });
-      widget.onOccupiedChannelsChanged?.call(occupiedChannelIds);
+
+      widget.onOccupiedChannelsChanged?.call(videoIds);
     });
 
     _loadHtml().then((_) {
