@@ -1,11 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
-
+  const ProfilePage({super.key, required this.onLogout});
+  final VoidCallback onLogout;
   @override
   Widget build(BuildContext context) {
-    return ListView(children: [
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+      ),
+      body: ListView(children: [
       Center(
         child: Column(children: [
           IconButton(onPressed: () {}, icon: CircleAvatar(radius: 50, child: Icon(Icons.person, size: 35,)) ),
@@ -57,10 +61,11 @@ class ProfilePage extends StatelessWidget {
       SizedBox(height: 100),
       SizedBox(width: double.infinity, height: 50,
           child: OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: onLogout,
             icon: Icon(Icons.logout_outlined),
             label: Text('Logout'),
             style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: BorderSide(color: Colors.red)),))
-    ]);
+    ]),
+    ); 
   }
 }

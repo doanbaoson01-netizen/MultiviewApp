@@ -142,9 +142,10 @@ class CellManager {
         }
         if(cell.player) {
             cell.player.destroy();
-            cell.videoId = null;
             cell.player = null;
         }
+
+        cell.videoId = null;
         const playerDiv = cell.element.querySelector('.youtube-player');
         if(playerDiv) {
             playerDiv.remove();

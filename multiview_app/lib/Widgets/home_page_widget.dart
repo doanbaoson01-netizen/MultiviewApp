@@ -1,14 +1,18 @@
-import 'package:multiview_app/Database%20models/channel.dart';
 import 'package:multiview_app/Receiver%20models/stream_data.dart';
 import 'package:multiview_app/Widgets/multiview_webview_widget.dart';
 import 'package:multiview_app/Widgets/stream_grid_item_widget.dart';
 import 'package:multiview_app/channel_handler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/login_widget.dart';
+import 'package:multiview_app/Widgets/profile-page_widget.dart';
 
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title, required this.onAddCellReady});
+  final bool isLoggedIn;
+  final VoidCallback onLoginSuccess;
+  final VoidCallback onLogout;
+  const MyHomePage({super.key, required this.title, required this.onAddCellReady, 
+    required this.isLoggedIn, required this.onLoginSuccess, required this.onLogout});
 
   final String title;
   final void Function(
@@ -27,7 +31,7 @@ class _MyHomePageState extends State<MyHomePage> {
     fetchStreams();
   }
   Future<void> Function(String, int)? onAddVideoToNextEmptyCell;
-  Set<int> occupiedChannelIds = {};
+  Set<String> occupiedVideoIds = {};
 
   List<StreamData> streams = [];
 
@@ -96,8 +100,16 @@ class _MyHomePageState extends State<MyHomePage> {
             children: [ Container(height: 60,
                                   decoration:  BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center,children: [
-                  IconButton(onPressed: (){Navigator.push(context,
-                      MaterialPageRoute(builder: ((context) => LoginPage(onAddCellReady: widget.onAddCellReady))));},
+                  IconButton(onPressed: () 
+                  { 
+                    if(widget.isLoggedIn) {
+                      Navigator.push(context, MaterialPageRoute(builder: (profileContext) => ProfilePage(onLogout: () {
+                        widget.onLogout();
+                        Navigator.of(profileContext).pop();
+                      }),),);
+                    } else {
+                    Navigator.push(context,
+                      MaterialPageRoute(builder: ((context) => LoginPage(onAddCellReady: widget.onAddCellReady, onLoginSuccess: widget.onLoginSuccess,))));}},
                       icon: CircleAvatar(child: Icon(Icons.person),)),
                   Expanded(
                     // child: CircleAvatar(),
@@ -114,7 +126,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         final stream = streams[index];
                         return StreamGridItemWidget(
                           stream: stream,
-                          isOccupied: occupiedChannelIds.contains(stream.channelId),
+                          isOccupied: occupiedVideoIds.contains(stream.videoId),
                           onTap: (videoId, channelId) {
                             onAddVideoToNextEmptyCell?.call(videoId, channelId);
                           }
@@ -133,9 +145,9 @@ class _MyHomePageState extends State<MyHomePage> {
                       widget.onAddCellReady(addCell, addVideo);
                       onAddVideoToNextEmptyCell = addVideo;
                     },
-                    onOccupiedChannelsChanged: (channelIds) {
+                    onOccupiedVideosChanged: (videoIds) {
                       setState(() {
-                        occupiedChannelIds = channelIds.toSet();
+                        occupiedVideoIds = videoIds.toSet();
                       });
                     },), 
                 ),

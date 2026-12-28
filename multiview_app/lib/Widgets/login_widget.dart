@@ -8,7 +8,9 @@ import 'package:multiview_app/Widgets/register_widget.dart';
 import 'package:multiview_app/user_handler.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.onAddCellReady});
+  const LoginPage({super.key, required this.onAddCellReady, required this.onLoginSuccess});
+
+  final VoidCallback onLoginSuccess;
 
   final void Function(
     Future<void> Function(),
@@ -145,31 +147,48 @@ class _LoginPageState extends State<LoginPage>{
       }
     }
 
-
-    final ok = argon2Verify(matchedUser!.PasswordHash, toUtf8(password));
-    if(ok){
-      await _saveCredentials();
-      Navigator.push(context, MaterialPageRoute<void>(
-        builder: (context) => MyHomePage(title: 'Home',onAddCellReady:widget.onAddCellReady,),
-      ));
+    if (matchedUser == null) {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Login Successful'),
-          content: Text('Welcome ${matchedUser!.Username}'),
+          title: const Text('Login Failed'),
+          content: const Text('Invalid username or password.'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
             ),
           ],
         ),
       );
-      Navigator.push(context, MaterialPageRoute<void>(
-        builder: (context) => MyHomePage(title: 'Home', onAddCellReady: widget.onAddCellReady,),
-      ));
+      return;
+    }
+    final user = matchedUser;
 
-    }else{
+    final ok = argon2Verify(user.PasswordHash, toUtf8(password));
+    if (ok) {
+      await _saveCredentials();
+
+      if (!mounted) return;
+      widget.onLoginSuccess();
+      Navigator.of(context).pop();
+
+      showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Login Successful'),
+        content: Text('Welcome ${user.Username}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+          ],
+        ),
+      );
+    }
+
+    else{
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
