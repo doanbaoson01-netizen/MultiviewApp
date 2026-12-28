@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter/services.dart';
@@ -5,7 +7,10 @@ import 'package:flutter/services.dart';
 class MultiviewWebviewWidget extends StatefulWidget{
   const MultiviewWebviewWidget({super.key, required this.onReady});
 
-  final void Function(Future<void> Function()) onReady;
+  final void Function(
+    Future<void> Function(),
+    Future<void> Function(String),
+  ) onReady;
 
   @override
   State<MultiviewWebviewWidget> createState() => _MultiviewWebviewWidgetState();
@@ -21,7 +26,7 @@ class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
     _controller = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted);
     _loadHtml().then((_) {
       if(mounted) {
-        widget.onReady(addCell);
+        widget.onReady(addCell, addVideoToNextEmptyCell);
       }
     });
   }
@@ -44,6 +49,10 @@ class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
 
   Future<void> addCell() async {
     await _controller.runJavaScript('cellManager.addCell();');
+  }
+
+  Future<void> addVideoToNextEmptyCell(String videoId) async {
+    await _controller.runJavaScript('cellManager.addVideoToNextEmptyCell(${jsonEncode(videoId)});');
   }
 
   @override

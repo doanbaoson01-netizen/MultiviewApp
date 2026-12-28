@@ -1,199 +1,83 @@
-import 'package:multiview_app/Receiver%20models/video_data.dart';
+import 'package:multiview_app/Receiver%20models/stream_data.dart';
 import 'package:multiview_app/Widgets/multiview_webview_widget.dart';
-import 'package:multiview_app/youtube_handler.dart';
-import 'package:signals/signals_hooks.dart';
-
-import 'youtube_player_widget.dart';
+import 'package:multiview_app/Widgets/stream_grid_item_widget.dart';
+import 'package:multiview_app/channel_handler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/login_widget.dart';
 
 
-final YoutubeHandler youtube_handler= YoutubeHandler();
-
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title, required this.onAddCellReady});
+
   final String title;
-  final void Function(Future<void> Function()) onAddCellReady;
+  final void Function(
+    Future<void> Function(),
+    Future<void> Function(String),
+  ) onAddCellReady;
+
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  Signal<List<Video>> more_videos=signal<List<Video>>([]);
-  late final Computed<bool> _hasVideos = computed(() => more_videos.value.isNotEmpty);
-  final Signal<bool> _isLoadingMoreSignal = signal<bool>(false);
-  final Signal<bool> _isLoadingSignal = signal<bool>(false);
-
-
-@override
-void dispose() {
-  more_videos.dispose();
-  _isLoadingMoreSignal.dispose();
-  _isLoadingSignal.dispose();
-  _hasVideos.dispose();
-  super.dispose();
-}
   @override
   void initState() {
     super.initState();
-    _initVideos();
+    fetchStreams();
   }
+  Future<void> Function(String)? onAddVideoToNextEmptyCell;
 
-  Future<void>_initVideos() async {
-  if (_isLoadingSignal.value) return;
+  List<StreamData> streams = [];
 
-  batch(() {
-    _isLoadingSignal.value = true;
-  });
+  // Future<void> fetchChannelsWithStream() async {
+  //   channels = await ChannelHandler().getUpcomingStreams(); 
+  //   setState(() {
+  //     channels = channels.where((channel) => channel.upcomingStream?.isNotEmpty ?? false).toList();
+  //   });
+  // } 
 
-  try {
-    final fetched = await youtube_handler.fetchVideos();
-    if (!mounted) return;
-    final typedVideos = fetched.cast<Video>();
-    batch(() {
-      more_videos.value = typedVideos;
-      _isLoadingSignal.value = false;
+  Future<void> fetchStreams() async {
+    final fetchedStreams = await ChannelHandler().getUpcomingStreams();
+    final now = DateTime.now();
+    final visibleStreams = fetchedStreams.where((stream) {
+      if(stream.status == 'live') {
+        return true;
+      }
+
+      if(stream.status == 'upcoming') {
+        final scheduledTime = stream.startScheduled;
+
+        if(scheduledTime == null) return false;
+
+        final remaining = scheduledTime.difference(now);
+        return !remaining.isNegative && remaining <= const Duration(hours: 2);
+      }
+
+      return false;
+    }).toList();
+
+    visibleStreams.sort((a, b) {
+      if(a.status != b.status) {
+        return a.status == 'live' ? -1 : 1;
+      } else {
+        if(a.status == 'live') {
+          return a.startActual!.compareTo(b.startActual!);
+        }
+        else if(a.status == 'upcoming') {
+          return a.startScheduled!.compareTo(b.startScheduled!);
+        }
+        else {
+          return 0;
+        }
+      }
     });
-  } catch (e) {
-    if (!mounted) return;
-    debugPrint('Failed to load initial videos: $e');
-    batch(() {
-      _isLoadingSignal.value = false;
-    });
-  }
-}
 
-  String _formatViewCount(String views) {
-    if (int.fromEnvironment(views) == null || int.fromEnvironment(views) < 0) return '';
-    if (int.fromEnvironment(views) >= 1000000000) {
-      return '${(int.fromEnvironment(views) / 1000000000).toStringAsFixed(1)}B views';
-    }
-    if (int.fromEnvironment(views) >= 1000000) {
-      return '${(int.fromEnvironment(views) / 1000000).toStringAsFixed(1)}M views';
-    }
-    if (int.fromEnvironment(views) >= 1000) {
-      return '${(int.fromEnvironment(views) / 1000).toStringAsFixed(1)}K views';
-    }
-    return '$views views';
-  }
-  Widget _buildVideo(Video video) {
-    final double dpr = MediaQuery.of(context).devicePixelRatio;
-    const double horizontalMargin = 12.0;
-    final double cardWidth =
-    (MediaQuery.of(context).size.width - (horizontalMargin * 2)).clamp(200.0, 600.0);
-    final double thumbHeight = cardWidth * 9 / 16;
-    final String formattedViews = _formatViewCount(video.viewCount.toString());
-    return GestureDetector(
-      // onTap: () => Navigator.push(
-      //   context,
-      //   MaterialPageRoute(
-      //     builder: (_) => VideoScreen(id: video.id),
-      //   ),
-      // ),
-      child: Container(
-        margin: const EdgeInsets.symmetric(
-          horizontal: horizontalMargin,
-          vertical: 6.0,
-        ),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10.0),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              offset: Offset(0, 1),
-              blurRadius: 4.0,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            SizedBox(
-              height: thumbHeight,
-              child: Image.network(
-                video.thumbnailUrl,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                cacheWidth: (cardWidth * dpr).round(),
-                cacheHeight: (thumbHeight * dpr).round(),
-                gaplessPlayback: true,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: Colors.black12,
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.broken_image,
-                    size: 28,
-                    color: Colors.black54,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 12.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                Text(
-                video.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w500,
-                  height: 1.25,
-                ),
-              ),
-                  if (formattedViews.isNotEmpty) ...[
-                    const SizedBox(height: 4.0),
-                    Text(
-                      formattedViews,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.black54,
-                        fontSize: 13.0,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-              ]
-              )
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+    if(!mounted) return;
 
-
-
-
-  Future<void>_loadMoreVideos() async {
-  if (_isLoadingSignal.value || _isLoadingMoreSignal.value) return;
-  batch(() {
-    _isLoadingMoreSignal.value = true;
-  });
-  try {
-    final fetched = await youtube_handler.fetchVideos();
-    final typedVideos = fetched.cast<Video>();
-    batch(() {
-      // Assign a new list reference so Signal notifies subscribers reliably
-      more_videos.value = [...more_videos.value, ...typedVideos];
-      _isLoadingMoreSignal.value = false;
-    });
-  } catch (e) {
-    if (!mounted) return;
-    batch(() {
-      // _errorMessageSignal.value = 'Failed to load more videos: $e';
-      _isLoadingMoreSignal.value = false;
+    setState(() {
+      streams = visibleStreams;
     });
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -207,29 +91,45 @@ void dispose() {
      Scaffold(
         body:SafeArea(top: true,
           child: Column(
-            children: [ Container(decoration: BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
-
+            children: [ Container(height: 60,
+                                  decoration:  BoxDecoration(border: Border.all(color: Colors.black, width: 2)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center,children: [
                   IconButton(onPressed: (){Navigator.push(context,
                       MaterialPageRoute(builder: ((context) => LoginPage(onAddCellReady: widget.onAddCellReady))));},
                       icon: CircleAvatar(child: Icon(Icons.person),)),
-                  Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
-                    children: [
-                      IconButton(onPressed: (){}, icon: CircleAvatar()),
-                      IconButton(onPressed: (){}, icon: CircleAvatar()),
-                      IconButton(onPressed: (){}, icon: CircleAvatar()),
-                      IconButton(onPressed: (){}, icon: CircleAvatar()),
-                      IconButton(onPressed: (){}, icon: CircleAvatar()),
-                      IconButton(onPressed: (){}, icon: CircleAvatar()),
-                      IconButton(onPressed: (){}, icon: CircleAvatar())],
-                  ),))])),
+                  Expanded(
+                    // child: CircleAvatar(),
+                    child: GridView.builder(
+                      itemCount: streams.length, 
+                      scrollDirection: Axis.horizontal,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 1,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      childAspectRatio: 1 ),
+                      itemBuilder: (context, index) {
+                        // return null;
+                        final stream = streams[index];
+                        return StreamGridItemWidget(
+                          stream: stream,
+                          onTap: (videoId) {
+                            onAddVideoToNextEmptyCell?.call(videoId);
+                          }
+                        );
+                      }
+                    )
+                  )
+                ])),
               Expanded(
                 child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.black, width: 2),
                   ),
-                    child: MultiviewWebviewWidget(onReady: widget.onAddCellReady), 
+                    child: MultiviewWebviewWidget(onReady:(addCell, addVideo) {
+                      widget.onAddCellReady(addCell, addVideo);
+                      onAddVideoToNextEmptyCell = addVideo;
+                    }), 
                 ),
               )
             ],

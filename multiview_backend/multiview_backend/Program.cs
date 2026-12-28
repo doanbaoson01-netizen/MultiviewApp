@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using multiview_backend.Data;
+using multiview_backend.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddUserSecrets<Program>();
 
 builder.WebHost.ConfigureKestrel(serverOptions => {
     serverOptions.ListenAnyIP(5286);
@@ -24,6 +26,8 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddHttpClient<YoutubeService>();
+builder.Services.AddHttpClient<HolodexService>();
 
 var app = builder.Build();
 

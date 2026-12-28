@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/home_page_widget.dart';
 import 'package:multiview_app/Widgets/profile-page_widget.dart';
 import 'package:multiview_app/Widgets/youtube_discovery_page.dart';
+import 'package:flutter/rendering.dart';
 
 void main() {
+  // debugPaintSizeEnabled = true;
   runApp(const MyApp());
 }
 
@@ -39,13 +41,18 @@ class _MainTabBarState extends State<MainTabBar> {
   int _currentPageIndex = 0;
 
   Future<void> Function()? _addCell;
+  Future<void> Function()? _addVideoToNextEmptyCell;
 
   late final List<Widget> _pages = [
-    MyHomePage(title: 'Home', onAddCellReady: (addCell) {
+    MyHomePage(title: 'Home', onAddCellReady: (addCell, addVideoToNextEmptyCell) {
       _addCell = addCell;
+      _addVideoToNextEmptyCell;
     },),
     const ProfilePage(),
     const YoutubeDiscoveryPage(),
+    // const Center(
+    //   child: Text('Discovery placeholder'),
+    // ),
   ];
   void _onItemTapped(int index) {
     if (index == 1) {

@@ -42,12 +42,17 @@ class _YoutubeDiscoveryPageState extends State<YoutubeDiscoveryPage> {
   Future<void> _initVideos() async {
     if (_isLoadingSignal.value) return;
 
+    debugPrint('1. Starting video initialization');
+
     batch(() {
       _isLoadingSignal.value = true;
     });
 
     try {
+      debugPrint('2. Calling YouTube API');
       final fetched = await youtubeHandler.fetchVideos();
+
+      debugPrint('3. API returned ${fetched.length} videos');
 
       if (!mounted) return;
 
@@ -55,7 +60,10 @@ class _YoutubeDiscoveryPageState extends State<YoutubeDiscoveryPage> {
         more_videos.value = fetched;
         _isLoadingSignal.value = false;
       });
+
+      debugPrint('4. Finished updating videos');
     } catch (e) {
+      debugPrint('ERROR: $e');  
       if (!mounted) return;
 
       debugPrint('Failed to load initial videos: $e');

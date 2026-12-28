@@ -10,7 +10,10 @@ import 'package:multiview_app/user_handler.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.onAddCellReady});
 
-  final void Function(Future<void> Function()) onAddCellReady;
+  final void Function(
+    Future<void> Function(),
+    Future<void> Function(String),
+  ) onAddCellReady;
 
   @override
   State<LoginPage> createState() => _LoginPageState();

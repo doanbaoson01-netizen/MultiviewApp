@@ -184,5 +184,17 @@ class CellManager {
             this.urlInput.value = '';
         }
     }
+
+    addVideoToNextEmptyCell(videoId) {
+        const emptyCell = this.cells.find(cell => cell.player === null);
+
+        if(emptyCell) {
+            this.loadVideo(emptyCell.id, videoId);
+        } else {
+            this.addCell();
+            const newCell = this.cells[this.cells.length - 1];
+            this.loadVideo(newCell.id, videoId);
+        }
+    }
 }
 

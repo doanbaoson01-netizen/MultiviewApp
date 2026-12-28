@@ -7,10 +7,11 @@ class DioClient {
   // Singleton setup
   DioClient._internal() {
     if(Platform.isAndroid || Platform.isIOS) {
-      final String homeIp='your computers home ip';
+      // final String homeIp='192.168.1.5';
       _dio = Dio(
         BaseOptions(
-          baseUrl: 'https://${homeIp}:7125',
+          // baseUrl: 'https://${homeIp}:7125/',
+          baseUrl: 'https://10.0.2.2:7125/',
           connectTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 10),
           headers: {'content-type': 'application/json; charset=utf-8'},
@@ -28,7 +29,7 @@ class DioClient {
         BaseOptions(
           baseUrl: 'https://localhost:7125',
           connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(minutes: 2),
           headers: {'content-type': 'application/json; charset=utf-8'},
         ),
       );

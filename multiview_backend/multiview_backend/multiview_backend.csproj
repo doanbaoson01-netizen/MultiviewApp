@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 	  <InvariantGlobalization>false</InvariantGlobalization>
+    <UserSecretsId>a4e12433-ea86-477a-b44d-788c6ea58a1e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

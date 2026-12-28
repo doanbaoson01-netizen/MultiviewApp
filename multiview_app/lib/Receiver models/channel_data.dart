@@ -1,5 +1,3 @@
-
-
 import 'package:multiview_app/Receiver%20models/video_data.dart';
 
 class ChannelData {
