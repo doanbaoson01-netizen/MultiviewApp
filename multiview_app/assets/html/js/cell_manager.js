@@ -22,7 +22,8 @@ class CellManager {
         this.cells.push({
             id: id,
             element: cell,
-            player: null
+            player: null,
+            channelId: null,
         });
 
         const controls = document.createElement('div');
@@ -73,13 +74,14 @@ class CellManager {
             if (cell.player) {
                 cell.player.destroy();
             }
-
+            cell.channelId = null;
             cell.element.remove();
             this.cells.splice(index, 1);
+            this.notifyOccupiedChannels();
         }
     }
 
-    loadVideo(id, videoId) {
+    loadVideo(id, videoId, channelId = null) {
         const cell = this.cells.find(cell => cell.id === id);
         if(!cell) {
             console.log('Cell not found: ', id);
@@ -89,6 +91,7 @@ class CellManager {
             cell.player.destroy();
             cell.player = null;
         }
+        cell.channelId = channelId;
 
         const playerDiv = cell.element.querySelector('.youtube-player');
         if(playerDiv) playerDiv.remove();
@@ -104,6 +107,7 @@ class CellManager {
 
         const emptyCellControls = cell.element.querySelector('.empty-cell-controls');
         emptyCellControls.style.display = 'none';
+        this.notifyOccupiedChannels();
     }
 
     removeCellButton(id) {
@@ -138,6 +142,7 @@ class CellManager {
         }
         if(cell.player) {
             cell.player.destroy();
+            cell.channelId = null;
             cell.player = null;
         }
         const playerDiv = cell.element.querySelector('.youtube-player');
@@ -147,6 +152,7 @@ class CellManager {
 
         const emptyCellControls = cell.element.querySelector('.empty-cell-controls');
         emptyCellControls.style.display = 'flex';
+        this.notifyOccupiedChannels();
     }
 
     showAddVideoDialog(id) {
@@ -185,15 +191,24 @@ class CellManager {
         }
     }
 
-    addVideoToNextEmptyCell(videoId) {
+    notifyOccupiedChannels() {
+        const channelIds = [
+            ...new Set(
+                this.cells.map(cell => cell.channelId).filter(channelId => channelId !== null)
+            )
+        ];
+        CellChannel.postMessage(JSON.stringify(channelIds));
+    }
+
+    addVideoToNextEmptyCell(videoId, channelId) {
         const emptyCell = this.cells.find(cell => cell.player === null);
 
         if(emptyCell) {
-            this.loadVideo(emptyCell.id, videoId);
+            this.loadVideo(emptyCell.id, videoId, channelId);
         } else {
             this.addCell();
             const newCell = this.cells[this.cells.length - 1];
-            this.loadVideo(newCell.id, videoId);
+            this.loadVideo(newCell.id, videoId, channelId);
         }
     }
 }

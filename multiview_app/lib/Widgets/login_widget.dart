@@ -12,7 +12,7 @@ class LoginPage extends StatefulWidget {
 
   final void Function(
     Future<void> Function(),
-    Future<void> Function(String),
+    Future<void> Function(String, int),
   ) onAddCellReady;
 
   @override

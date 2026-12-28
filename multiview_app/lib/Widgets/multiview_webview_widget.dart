@@ -5,12 +5,14 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter/services.dart';
 
 class MultiviewWebviewWidget extends StatefulWidget{
-  const MultiviewWebviewWidget({super.key, required this.onReady});
+  const MultiviewWebviewWidget({super.key, required this.onReady, this.onOccupiedChannelsChanged});
 
   final void Function(
     Future<void> Function(),
-    Future<void> Function(String),
+    Future<void> Function(String, int),
   ) onReady;
+
+  final ValueChanged<List<int>>? onOccupiedChannelsChanged;
 
   @override
   State<MultiviewWebviewWidget> createState() => _MultiviewWebviewWidgetState();
@@ -18,12 +20,21 @@ class MultiviewWebviewWidget extends StatefulWidget{
 
 class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
   late final WebViewController _controller; 
+  List<int> occupiedChannelIds = [];
 
   @override
   void initState() {
     super.initState();
 
-    _controller = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted);
+    _controller = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..addJavaScriptChannel('CellChannel', onMessageReceived: (JavaScriptMessage message) {
+      final List<dynamic> receivedIds = jsonDecode(message.message);
+      setState(() {
+        occupiedChannelIds = receivedIds.cast<int>();
+      });
+      widget.onOccupiedChannelsChanged?.call(occupiedChannelIds);
+    });
+
     _loadHtml().then((_) {
       if(mounted) {
         widget.onReady(addCell, addVideoToNextEmptyCell);
@@ -51,8 +62,8 @@ class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
     await _controller.runJavaScript('cellManager.addCell();');
   }
 
-  Future<void> addVideoToNextEmptyCell(String videoId) async {
-    await _controller.runJavaScript('cellManager.addVideoToNextEmptyCell(${jsonEncode(videoId)});');
+  Future<void> addVideoToNextEmptyCell(String videoId, int channelId) async {
+    await _controller.runJavaScript('cellManager.addVideoToNextEmptyCell(${jsonEncode(videoId)}, ${jsonEncode(channelId)});');
   }
 
   @override

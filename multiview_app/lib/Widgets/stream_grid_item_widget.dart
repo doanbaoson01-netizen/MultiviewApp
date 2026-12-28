@@ -1,13 +1,12 @@
 import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:multiview_app/Database%20models/channel.dart';
 import 'package:multiview_app/Receiver%20models/stream_data.dart';
 
 class StreamGridItemWidget extends StatefulWidget {
   final StreamData stream;
-  final void Function(String videoId) onTap;
-  const StreamGridItemWidget({super.key, required this.stream, required this.onTap,});
+  final bool isOccupied;
+  final void Function(String videoId, int channelId) onTap;
+  const StreamGridItemWidget({super.key, required this.stream, required this.onTap, required this.isOccupied});
 
   @override
   State<StreamGridItemWidget> createState() => _StreamGridItemWidget();
@@ -83,12 +82,13 @@ class _StreamGridItemWidget extends State<StreamGridItemWidget> {
       child: SizedBox(
         width: 64, height: 64,
       
-        child: GestureDetector( onTap: () => widget.onTap(stream.videoId),
+        child: GestureDetector( onTap: widget.isOccupied ? null : () => widget.onTap(stream.videoId, stream.channelId),
           child: Stack( clipBehavior: Clip.none,
           children: [
-            CircleAvatar(
+            Opacity(opacity: widget.isOccupied ? 0.4 : 1.0,
+            child: CircleAvatar(
               radius: 34, 
-              backgroundImage: stream.channelThumbnail !=null ? NetworkImage(stream.channelThumbnail!) : null,),
+              backgroundImage: stream.channelThumbnail !=null ? NetworkImage(stream.channelThumbnail!) : null,),),
             Positioned(right: 0, bottom: 0,
               child: DecoratedBox(
                 decoration: BoxDecoration(

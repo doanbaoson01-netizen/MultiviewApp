@@ -1,3 +1,4 @@
+import 'package:multiview_app/Database%20models/channel.dart';
 import 'package:multiview_app/Receiver%20models/stream_data.dart';
 import 'package:multiview_app/Widgets/multiview_webview_widget.dart';
 import 'package:multiview_app/Widgets/stream_grid_item_widget.dart';
@@ -12,7 +13,7 @@ class MyHomePage extends StatefulWidget {
   final String title;
   final void Function(
     Future<void> Function(),
-    Future<void> Function(String),
+    Future<void> Function(String, int),
   ) onAddCellReady;
 
   @override
@@ -25,7 +26,8 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
     fetchStreams();
   }
-  Future<void> Function(String)? onAddVideoToNextEmptyCell;
+  Future<void> Function(String, int)? onAddVideoToNextEmptyCell;
+  Set<int> occupiedChannelIds = {};
 
   List<StreamData> streams = [];
 
@@ -60,7 +62,7 @@ class _MyHomePageState extends State<MyHomePage> {
       if(a.status != b.status) {
         return a.status == 'live' ? -1 : 1;
       } else {
-        if(a.status == 'live') {
+        if(a.status == 'live' && a.startActual != null && b.startActual != null) {
           return a.startActual!.compareTo(b.startActual!);
         }
         else if(a.status == 'upcoming') {
@@ -112,8 +114,9 @@ class _MyHomePageState extends State<MyHomePage> {
                         final stream = streams[index];
                         return StreamGridItemWidget(
                           stream: stream,
-                          onTap: (videoId) {
-                            onAddVideoToNextEmptyCell?.call(videoId);
+                          isOccupied: occupiedChannelIds.contains(stream.channelId),
+                          onTap: (videoId, channelId) {
+                            onAddVideoToNextEmptyCell?.call(videoId, channelId);
                           }
                         );
                       }
@@ -129,7 +132,12 @@ class _MyHomePageState extends State<MyHomePage> {
                     child: MultiviewWebviewWidget(onReady:(addCell, addVideo) {
                       widget.onAddCellReady(addCell, addVideo);
                       onAddVideoToNextEmptyCell = addVideo;
-                    }), 
+                    },
+                    onOccupiedChannelsChanged: (channelIds) {
+                      setState(() {
+                        occupiedChannelIds = channelIds.toSet();
+                      });
+                    },), 
                 ),
               )
             ],

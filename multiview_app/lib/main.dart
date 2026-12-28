@@ -41,12 +41,12 @@ class _MainTabBarState extends State<MainTabBar> {
   int _currentPageIndex = 0;
 
   Future<void> Function()? _addCell;
-  Future<void> Function()? _addVideoToNextEmptyCell;
+  Future<void> Function(String, int)? _addVideoToNextEmptyCell;
 
   late final List<Widget> _pages = [
     MyHomePage(title: 'Home', onAddCellReady: (addCell, addVideoToNextEmptyCell) {
       _addCell = addCell;
-      _addVideoToNextEmptyCell;
+      _addVideoToNextEmptyCell = addVideoToNextEmptyCell;
     },),
     const ProfilePage(),
     const YoutubeDiscoveryPage(),
