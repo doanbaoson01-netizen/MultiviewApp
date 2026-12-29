@@ -39,16 +39,27 @@ class MainTabBar extends StatefulWidget {
 class _MainTabBarState extends State<MainTabBar> {
   int _selectedIndex = 0;
   int _currentPageIndex = 0;
+  bool _isLoggedIn = false;
 
   Future<void> Function()? _addCell;
   Future<void> Function(String, int)? _addVideoToNextEmptyCell;
 
-  late final List<Widget> _pages = [
-    MyHomePage(title: 'Home', onAddCellReady: (addCell, addVideoToNextEmptyCell) {
+  List<Widget> get _pages => [
+    MyHomePage(title: 'Home', 
+      isLoggedIn: _isLoggedIn, onLoginSuccess: () {
+        setState(() {
+          _isLoggedIn = true;
+        });
+      },
+      onLogout: () {
+        setState(() {
+          _isLoggedIn = false;
+        });
+      },
+      onAddCellReady: (addCell, addVideoToNextEmptyCell) {
       _addCell = addCell;
       _addVideoToNextEmptyCell = addVideoToNextEmptyCell;
     },),
-    const ProfilePage(),
     const YoutubeDiscoveryPage(),
     // const Center(
     //   child: Text('Discovery placeholder'),
@@ -98,8 +109,8 @@ class _MainTabBarState extends State<MainTabBar> {
             label: 'Add Cell',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
+            icon: Icon(Icons.settings),
+            label: 'Settings',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.explore),

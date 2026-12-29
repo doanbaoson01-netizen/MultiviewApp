@@ -5,14 +5,14 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter/services.dart';
 
 class MultiviewWebviewWidget extends StatefulWidget{
-  const MultiviewWebviewWidget({super.key, required this.onReady, this.onOccupiedChannelsChanged});
+  const MultiviewWebviewWidget({super.key, required this.onReady, this.onOccupiedVideosChanged});
 
   final void Function(
     Future<void> Function(),
     Future<void> Function(String, int),
   ) onReady;
 
-  final ValueChanged<List<int>>? onOccupiedChannelsChanged;
+  final ValueChanged<List<String>>? onOccupiedVideosChanged;
 
   @override
   State<MultiviewWebviewWidget> createState() => _MultiviewWebviewWidgetState();
@@ -20,7 +20,6 @@ class MultiviewWebviewWidget extends StatefulWidget{
 
 class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
   late final WebViewController _controller; 
-  List<int> occupiedChannelIds = [];
 
   @override
   void initState() {
@@ -29,10 +28,11 @@ class _MultiviewWebviewWidgetState extends State<MultiviewWebviewWidget> {
     _controller = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..addJavaScriptChannel('CellChannel', onMessageReceived: (JavaScriptMessage message) {
       final List<dynamic> receivedIds = jsonDecode(message.message);
-      setState(() {
-        occupiedChannelIds = receivedIds.cast<int>();
-      });
-      widget.onOccupiedChannelsChanged?.call(occupiedChannelIds);
+      final List<String> videoIds = receivedIds.cast<String>();
+
+      if (!mounted) return;
+
+      widget.onOccupiedVideosChanged?.call(videoIds);
     });
 
     _loadHtml().then((_) {
