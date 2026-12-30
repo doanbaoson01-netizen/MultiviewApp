@@ -10,7 +10,7 @@ import 'package:multiview_app/user_handler.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.onAddCellReady, required this.onLoginSuccess});
 
-  final VoidCallback onLoginSuccess;
+  final Function(User) onLoginSuccess;
 
   final void Function(
     Future<void> Function(),
@@ -170,7 +170,7 @@ class _LoginPageState extends State<LoginPage>{
       await _saveCredentials();
 
       if (!mounted) return;
-      widget.onLoginSuccess();
+      widget.onLoginSuccess(matchedUser);
       Navigator.of(context).pop();
 
       showDialog<void>(

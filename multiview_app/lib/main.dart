@@ -3,6 +3,7 @@ import 'package:multiview_app/Widgets/home_page_widget.dart';
 import 'package:multiview_app/Widgets/profile-page_widget.dart';
 import 'package:multiview_app/Widgets/youtube_discovery_page.dart';
 import 'package:flutter/rendering.dart';
+import 'package:multiview_app/Database%20models/user.dart';
 
 void main() {
   // debugPaintSizeEnabled = true;
@@ -40,20 +41,23 @@ class _MainTabBarState extends State<MainTabBar> {
   int _selectedIndex = 0;
   int _currentPageIndex = 0;
   bool _isLoggedIn = false;
+  User? _currentUser;
 
   Future<void> Function()? _addCell;
   Future<void> Function(String, int)? _addVideoToNextEmptyCell;
 
   List<Widget> get _pages => [
-    MyHomePage(title: 'Home', 
-      isLoggedIn: _isLoggedIn, onLoginSuccess: () {
+    MyHomePage(title: 'Home', currentUser: _currentUser,
+      isLoggedIn: _isLoggedIn, onLoginSuccess: (user) {
         setState(() {
           _isLoggedIn = true;
+          _currentUser = user;
         });
       },
       onLogout: () {
         setState(() {
           _isLoggedIn = false;
+          _currentUser = null;
         });
       },
       onAddCellReady: (addCell, addVideoToNextEmptyCell) {
