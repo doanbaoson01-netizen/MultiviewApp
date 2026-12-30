@@ -5,14 +5,16 @@ import 'package:multiview_app/channel_handler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:multiview_app/Widgets/login_widget.dart';
 import 'package:multiview_app/Widgets/profile-page_widget.dart';
+import 'package:multiview_app/Database%20models/user.dart';
 
 
 class MyHomePage extends StatefulWidget {
   final bool isLoggedIn;
-  final VoidCallback onLoginSuccess;
+  final Function(User) onLoginSuccess;
   final VoidCallback onLogout;
+  final User? currentUser;
   const MyHomePage({super.key, required this.title, required this.onAddCellReady, 
-    required this.isLoggedIn, required this.onLoginSuccess, required this.onLogout});
+    required this.isLoggedIn, required this.onLoginSuccess, required this.onLogout, required this.currentUser});
 
   final String title;
   final void Function(
@@ -102,8 +104,8 @@ class _MyHomePageState extends State<MyHomePage> {
                 child: Row(mainAxisAlignment: MainAxisAlignment.center,children: [
                   IconButton(onPressed: () 
                   { 
-                    if(widget.isLoggedIn) {
-                      Navigator.push(context, MaterialPageRoute(builder: (profileContext) => ProfilePage(onLogout: () {
+                    if(widget.isLoggedIn && widget.currentUser != null) {
+                      Navigator.push(context, MaterialPageRoute(builder: (profileContext) => ProfilePage(currentUser: widget.currentUser! , onLogout: () {
                         widget.onLogout();
                         Navigator.of(profileContext).pop();
                       }),),);
