@@ -7,7 +7,7 @@ class DioClient {
   // Singleton setup
   DioClient._internal() {
     if(Platform.isAndroid || Platform.isIOS) {
-      final String homeIp='your computers home ip';
+      final String homeIp='192.168.1.7';
       _dio = Dio(
         BaseOptions(
           baseUrl: 'https://${homeIp}:7125',

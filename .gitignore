@@ -22,6 +22,7 @@
 # ==========================================
 **/bin/
 **/obj/
+multiview_backend/multiview_backend/Migrations/
 *.user
 *.suo
 *.cache
